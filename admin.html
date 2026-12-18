@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hant">
+
+<head>
+
+  
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+
+
+  <style>
+
+    * { box-sizing: border-box; }
+
+
+
+
+    body {
+
+      margin: 0;
+
+      padding: 16px;
+
+      background: #f3f5f7;
+
+      color: #25313d;
+
+      font-family: Arial, "Noto Sans TC", sans-serif;
+
+    }
+
+
+
+
+    .container {
+
+      max-width: 760px;
+
+      margin: auto;
+
+    }
+
+
+
+
+    h2 { margin: 4px 0 18px; }
+
+
+
+
+    .card {
+
+      background: white;
+
+      padding: 18px;
+
+      border-radius: 14px;
+
+      margin-bottom: 14px;
+
+      box-shadow: 0 2px 8px #0000000d;
+
+    }
+
+
+
+
+    .label {
+
+      display: block;
+
+      font-size: 14px;
+
+      color: #667085;
+
+      margin-bottom: 8px;
+
+    }
+
+
+
+
+    select, input, button {
+
+      width: 100%;
+
+      padding: 13px;
+
+      border-radius: 9px;
+
+      font-size: 16px;
+
+    }
+
+
+
+
+    select, input {
+
+      border: 1px solid #d0d5dd;
+
+      background: white;
+
+    }
+
+
+
+
+    button {
+
+      border: 0;
+
+      background: #176b4d;
+
+      color: white;
+
+      font-weight: bold;
+
+      cursor: pointer;
+
+      margin-top: 12px;
+
+    }
+
+
+
+
+    button.reset { background: #c62828; }
+
+
+
+
+    button:disabled {
+
+      background: #aab3ad;
+
+      cursor: not-allowed;
+
+    }
+
+
+
+
+    .info {
+
+      line-height: 1.9;
+
+      font-size: 15px;
+
+      margin-top: 14px;
+
+    }
+
+
+
+
+    .status {
+
+      padding: 12px;
+
+      border-radius: 8px;
+
+      background: #eef3f0;
+
+      color: #176b4d;
+
+      font-size: 14px;
+
+      margin-top: 12px;
+
+      white-space: pre-wrap;
+
+      line-height: 1.7;
+
+    }
+
+
+
+
+    .muted {
+
+      color: #98a2b3;
+
+      font-size: 13px;
+
+      line-height: 1.7;
+
+    }
+
+
+
+
+    .hidden { display: none; }
+
+
+
+
+    .verified {
+
+      color: #176b4d;
+
+      font-weight: bold;
+
+      margin-top: 12px;
+
+    }
+
+
+
+
+    input {
+
+      letter-spacing: 5px;
+
+      text-align: center;
+
+      font-size: 22px;
+
+      font-weight: bold;
+
+    }
+
+
+
+
+    #courtNumbers {
+
+      letter-spacing: 1px;
+
+      font-size: 18px;
+
+    }
+
+
+
+
+    .result-court {
+
+      border: 1px solid #d0d5dd;
+
+      border-radius: 10px;
+
+      padding: 14px;
+
+      margin-top: 12px;
+
+      line-height: 1.8;
+
+    }
+
+
+
+
+    .result-court strong {
+
+      color: #176b4d;
+
+    }
+
+
+
+
+    .result-players {
+
+      margin-top: 6px;
+
+      color: #344054;
+
+    }
+
+
+
+
+    .section-title {
+
+      margin: 0 0 12px;
+
+    }
+
+
+
+    .rank-badge {
+      display: inline-block;
+      min-width: 44px;
+      text-align: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .rank-陌生 { background: #999999; }
+    .rank-木 { background: #8B4513; }
+    .rank-銀 { background: #C0C0C0; color: #333; }
+    .rank-金 { background: #FFD700; color: #5a4500; }
+
+    .rank-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border: 1px solid #eaecf0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #fbfcfd;
+    }
+
+    .rank-name { flex: 1; min-width: 80px; font-weight: bold; color: #25313d; }
+
+    .rank-meta {
+      font-size: 12px;
+      color: #667085;
+      white-space: nowrap;
+    }
+
+    .rank-select {
+      width: auto;
+      margin-top: 0;
+      padding: 6px 10px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+
+    .rank-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      color: #344054;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .rank-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+
+
+    .admin-code-list { margin-top: 12px; }
+
+
+
+    .admin-code-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid #d0d5dd;
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #fbfcfd;
+    }
+
+
+
+    .admin-code-value {
+      flex: 1;
+      letter-spacing: 4px;
+      font-weight: bold;
+      font-size: 18px;
+      color: #25313d;
+    }
+
+
+
+    .icon-btn {
+      width: auto;
+      padding: 7px 12px;
+      margin-top: 0;
+      font-size: 15px;
+      border-radius: 8px;
+    }
+
+
+
+    .icon-btn.eye { background: #344054; }
+
+    .icon-btn.del { background: #c62828; }
+
+
+
+    .admin-code-add {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+
+
+    .admin-code-add input {
+      flex: 1;
+      letter-spacing: 4px;
+      text-align: center;
+      font-size: 18px;
+    }
+
+
+
+    .admin-code-add button {
+      width: auto;
+      margin-top: 0;
+      padding: 12px 18px;
+    }
+
+
+
+  </style>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2E7D32">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="羽球">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+</head>
+
+
+
+
+<body>
+
+<div class="container">
+
+
+
+
+  <h2>🏸 羽球主揪管理看板</h2>
+
+
+
+
+  <div class="card">
+
+    <label class="label">選擇活動</label>
+
+
+
+
+    <select id="sessionSelect" onchange="showSession()">
+
+      <option value="">載入活動中...</option>
+
+    </select>
+
+
+
+
+    <div id="sessionInfo" class="info">
+
+      等待資料載入
+
+    </div>
+
+  </div>
+
+
+
+
+  <div class="card" id="authCard">
+
+    <h3>管理權限驗證</h3>
+
+
+
+
+    <div class="muted">
+
+      請輸入此場活動的 6 位數管理驗證碼。
+
+    </div>
+
+
+
+
+    <input
+
+      id="adminCode"
+
+      type="password"
+
+      inputmode="numeric"
+
+      maxlength="6"
+
+      placeholder="請輸入 6 位數字"
+
+      autocomplete="off"
+
+      oninput="validateCodeInput()"
+
+    >
+
+
+
+
+    <button id="verifyBtn" onclick="verifySession()" disabled>
+
+      驗證管理權限
+
+    </button>
+
+
+
+
+    <div id="verifyResult"></div>
+
+  </div>
+
+
+
+
+  <div class="card hidden" id="managementCard">
+
+
+
+
+    <div class="verified">
+
+      ✓ 管理權限已驗證
+
+    </div>
+
+
+
+
+    <h3>球友資料同步</h3>
+
+
+
+
+    <div class="muted">
+
+      將目前活動中已報到的球友同步至排場系統。
+
+    </div>
+
+
+
+
+    <button id="syncBtn" onclick="syncPlayers()">
+
+      同步已報到球友
+
+    </button>
+
+
+
+
+    <button id="resetBtn" class="reset" onclick="forceResetActivity()">
+
+      強制重置
+
+    </button>
+
+
+
+
+    <hr style="border:0;border-top:1px solid #eaecf0;margin:22px 0;">
+
+
+
+
+    <h3 class="section-title">🏸 自動排場</h3>
+
+
+
+
+    <div class="muted">
+
+      輸入本次要排場的實際場地編號。
+
+      多面場地請使用逗號分隔，例如：6,7。
+
+      每面場地需要四位排隊中的球友。
+
+    </div>
+
+
+
+
+    <label class="label" for="courtNumbers" style="margin-top:14px;">
+
+      場地編號
+
+    </label>
+
+
+
+
+    <input
+
+      id="courtNumbers"
+
+      type="text"
+
+      placeholder="例如：6,7"
+
+      autocomplete="off"
+
+    >
+
+
+
+
+    <button id="allocateBtn" onclick="allocateCourts()">
+
+      開始自動排場
+
+    </button>
+
+
+
+
+    <div id="allocationResult"></div>
+
+
+
+    <hr style="border:0;border-top:1px solid #eaecf0;margin:22px 0;">
+
+
+
+    <h3 class="section-title">🔑 管理驗證碼</h3>
+
+
+
+    <div class="muted">
+      這些是全域固定管理碼，任一碼可管理所有場次，不用每次重新取得。
+      新增後立即生效，至少保留一組。
+    </div>
+
+
+
+    <div id="adminCodeList" class="admin-code-list"></div>
+
+
+
+    <div class="admin-code-add">
+      <input
+        id="newAdminCode"
+        type="text"
+        inputmode="numeric"
+        maxlength="6"
+        placeholder="新管理碼 6 位"
+        autocomplete="off"
+        oninput="validateNewCodeInput()"
+      >
+      <button id="addCodeBtn" onclick="addAdminCodeHandler()" disabled>新增</button>
+    </div>
+
+
+
+    <div id="adminCodeMsg"></div>
+
+
+
+    <hr style="border:0;border-top:1px solid #eaecf0;margin:22px 0;">
+
+
+
+    <h3 class="section-title">🏸 打球紀錄・球友分級</h3>
+
+
+
+    <div class="muted">
+      分級代表忠誠度／貢獻度（常來的人費用低），不評技術。只升不降。
+      出席率＝實際報到／已報名（取消＝當次缺席）。所有球友等級公開可見。
+    </div>
+
+
+
+    <div class="rank-legend">
+      <span class="rank-badge rank-陌生">陌生 +30</span>
+      <span class="rank-badge rank-木">木 +20</span>
+      <span class="rank-badge rank-銀">銀 +10</span>
+      <span class="rank-badge rank-金">金 +0</span>
+    </div>
+
+
+
+    <div id="playerRankList"></div>
+
+
+
+    <div id="playerRankMsg" class="muted"></div>
+
+
+
+  </div>
+
+
+
+  <div id="status" class="status">
+
+    正在讀取活動資料...
+
+  </div>
+
+
+
+
+</div>
+
+
+
+
+<script src="app.js"></script>
+  <script>
+
+  let appState = null;
+
+
+
+
+  // 驗證成功的活動及驗證碼
+
+  let verifiedSessionId = '';
+
+  let verifiedCode = '';
+
+
+
+
+  function setStatus(message) {
+
+    document.getElementById('status').textContent = message;
+
+  }
+
+
+
+
+  function loadData() {
+
+    setStatus('正在讀取活動資料...');
+
+
+
+
+    google.script.run
+
+      .withSuccessHandler(function(data) {
+
+        appState = data;
+
+        renderSessions();
+
+      })
+
+      .withFailureHandler(function(error) {
+
+        setStatus('讀取失敗：' + error.message);
+
+      })
+
+      .getState();
+
+  }
+
+
+
+
+  function sessionEventTime(s, now) {
+    const dateMatch = String(s.label || '').match(/^\s*(\d{1,2})\/(\d{1,2})/);
+    if (!dateMatch) return null;
+
+    const month = Number(dateMatch[1]);
+    const day = Number(dateMatch[2]);
+    const timeMatch = String(s.time_end || '').match(/^(\d{1,2}):(\d{2})$/);
+    if (!timeMatch) return null;
+
+    let year = now.getFullYear();
+    let eventDate = new Date(year, month - 1, day);
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diffDays = (eventDate - today) / 86400000;
+
+    if (diffDays < -180) year++;
+    else if (diffDays > 180) year--;
+
+    eventDate = new Date(year, month - 1, day,
+      Number(timeMatch[1]), Number(timeMatch[2]), 0);
+
+    return eventDate.getTime();
+  }
+
+
+
+
+  function getSessions() {
+
+    if (!appState) return [];
+
+    let sessions = null;
+
+    if (Array.isArray(appState.sessions)) {
+      sessions = appState.sessions;
+    } else if (appState.state && Array.isArray(appState.state.sessions)) {
+      sessions = appState.state.sessions;
+    }
+
+    if (!sessions) return [];
+
+    // 依日期由新到舊排序（最新場次在上）；無法解析日期者排最後。用副本排序，不更動原始儲存順序。
+    const now = new Date();
+    return sessions.slice().sort(function(a, b) {
+      const ta = sessionEventTime(a, now);
+      const tb = sessionEventTime(b, now);
+      if (ta === null && tb === null) return 0;
+      if (ta === null) return 1;
+      if (tb === null) return -1;
+      return tb - ta;
+    });
+
+  }
+
+
+
+
+  function renderSessions() {
+
+    const select = document.getElementById('sessionSelect');
+
+    const sessions = getSessions();
+
+
+
+
+    select.innerHTML = '';
+
+
+
+
+    if (!sessions.length) {
+
+      select.innerHTML =
+
+        '<option value="">目前沒有活動資料</option>';
+
+
+
+
+      document.getElementById('sessionInfo').textContent =
+
+        '找不到活動資料，請確認試算表中的活動設定。';
+
+
+
+
+      resetAuthorization();
+
+      setStatus('沒有可選擇的活動。');
+
+      return;
+
+    }
+
+
+
+
+    sessions.forEach(function(session, index) {
+
+      const option = document.createElement('option');
+
+
+
+
+      option.value = String(index);
+
+      option.textContent =
+
+        session.label || ('活動 ' + (index + 1));
+
+
+
+
+      select.appendChild(option);
+
+    });
+
+
+
+
+    showSession();
+
+    setStatus('活動資料載入完成。');
+
+  }
+
+
+
+
+  function resetAuthorization() {
+
+    verifiedSessionId = '';
+
+    verifiedCode = '';
+
+
+
+
+    document.getElementById('adminCode').value = '';
+
+    document.getElementById('verifyBtn').disabled = true;
+
+
+
+
+    document.getElementById('verifyResult').textContent = '';
+
+
+
+
+    document.getElementById('managementCard')
+
+      .classList.add('hidden');
+
+
+
+
+    document.getElementById('allocationResult').textContent = '';
+
+    document.getElementById('courtNumbers').value = '';
+
+    adminCodes = [];
+
+    adminCodeVisible = [];
+
+    const codeListBox = document.getElementById('adminCodeList');
+
+    if (codeListBox) codeListBox.innerHTML = '';
+
+    const codeMsgBox = document.getElementById('adminCodeMsg');
+
+    if (codeMsgBox) codeMsgBox.textContent = '';
+
+    const newCodeInput = document.getElementById('newAdminCode');
+
+    if (newCodeInput) newCodeInput.value = '';
+
+    const addCodeBtn = document.getElementById('addCodeBtn');
+
+    if (addCodeBtn) { addCodeBtn.disabled = true; addCodeBtn.textContent = '新增'; }
+
+    playerRankData = [];
+
+    if (typeof renderPlayerRanks === 'function') renderPlayerRanks();
+
+    const rankMsgBox = document.getElementById('playerRankMsg');
+
+    if (rankMsgBox) rankMsgBox.textContent = '';
+
+  }
+
+
+
+
+  function showSession() {
+
+    resetAuthorization();
+
+
+
+
+    const sessions = getSessions();
+
+    const index = document.getElementById('sessionSelect').value;
+
+    const session = sessions[Number(index)];
+
+
+
+
+    const info = document.getElementById('sessionInfo');
+
+
+
+
+    if (!session) {
+
+      info.textContent = '請選擇活動';
+
+      return;
+
+    }
+
+
+
+
+    const rows = [
+
+      ['活動名稱', session.label || '未設定'],
+
+      ['活動 ID', session.id || '未設定'],
+
+      ['主揪', session.host || '未設定'],
+
+      ['開始時間', session.time_start || '未設定'],
+
+      ['結束時間', session.time_end || '未設定'],
+
+      ['地點', session.address || '未設定']
+
+    ];
+
+
+
+
+    info.innerHTML = rows.map(function(row) {
+
+      return '<div><strong>' +
+
+        escapeHtml(row[0]) +
+
+        '：</strong>' +
+
+        escapeHtml(String(row[1])) +
+
+        '</div>';
+
+    }).join('');
+
+
+
+
+    setStatus('請輸入此活動的管理驗證碼。');
+
+  }
+
+
+
+
+  function validateCodeInput() {
+
+    const input = document.getElementById('adminCode');
+
+
+
+
+    input.value = input.value.replace(/\D/g, '').slice(0, 6);
+
+
+
+
+    document.getElementById('verifyBtn').disabled =
+
+      input.value.length !== 6;
+
+  }
+
+
+
+
+  function verifySession() {
+
+    const sessions = getSessions();
+
+    const index = document.getElementById('sessionSelect').value;
+
+    const session = sessions[Number(index)];
+
+
+
+
+    const code = document.getElementById('adminCode').value;
+
+    const btn = document.getElementById('verifyBtn');
+
+    const result = document.getElementById('verifyResult');
+
+
+
+
+    if (!session || !session.id) {
+
+      setStatus('無法取得活動資料。');
+
+      return;
+
+    }
+
+
+
+
+    if (!/^\d{6}$/.test(code)) {
+
+      result.textContent = '請輸入完整 6 位數字驗證碼。';
+
+      return;
+
+    }
+
+
+
+
+    btn.disabled = true;
+
+    btn.textContent = '驗證中...';
+
+    result.textContent = '';
+
+
+
+
+    google.script.run
+
+      .withSuccessHandler(function(response) {
+
+        btn.textContent = '驗證管理權限';
+
+
+
+
+        if (!response || response.ok !== true) {
+
+          result.textContent =
+
+            response ? response.message : '驗證失敗。';
+
+
+
+
+          btn.disabled = false;
+
+          return;
+
+        }
+
+
+
+
+        verifiedSessionId = String(session.id);
+
+        verifiedCode = code;
+
+
+
+
+        document.getElementById('managementCard')
+
+          .classList.remove('hidden');
+
+
+
+
+        loadAdminCodes();
+
+        loadPlayerRanks();
+
+
+
+
+        document.getElementById('adminCode').value = '';
+
+
+
+
+        result.textContent = '✓ 驗證成功！';
+
+
+
+
+        setStatus(
+
+          '管理權限驗證成功。\n' +
+
+          '目前活動：' + (session.label || session.id)
+
+        );
+
+      })
+
+      .withFailureHandler(function(error) {
+
+        btn.textContent = '驗證管理權限';
+
+        btn.disabled = false;
+
+
+
+
+        result.textContent = '驗證失敗：' + error.message;
+
+      })
+
+      .verifyAdminCode(session.id, code);
+
+  }
+
+
+
+
+  function syncPlayers() {
+
+    if (!verifiedSessionId || !verifiedCode) {
+
+      setStatus('請先完成管理權限驗證。');
+
+      return;
+
+    }
+
+
+
+
+    const sessions = getSessions();
+
+    const session = sessions.find(function(item) {
+
+      return String(item.id) === verifiedSessionId;
+
+    });
+
+
+
+
+    if (!session) {
+
+      setStatus('找不到目前活動，請重新選擇。');
+
+      resetAuthorization();
+
+      return;
+
+    }
+
+
+
+
+    const btn = document.getElementById('syncBtn');
+
+
+
+
+    btn.disabled = true;
+
+    btn.textContent = '同步中...';
+
+
+
+
+    setStatus('正在同步已報到球友...');
+
+
+
+
+    google.script.run
+
+      .withSuccessHandler(function(result) {
+
+        btn.disabled = false;
+
+        btn.textContent = '同步已報到球友';
+
+
+
+
+        setStatus(
+
+          '同步程序完成。\n' +
+
+          '活動：' + session.label +
+
+          '\n結果：' + result
+
+        );
+
+      })
+
+      .withFailureHandler(function(error) {
+
+        btn.disabled = false;
+
+        btn.textContent = '同步已報到球友';
+
+
+
+
+        setStatus('同步失敗：' + error.message);
+
+      })
+
+      .syncBadmintonPlayers(verifiedSessionId, verifiedCode);
+
+  }
+
+
+
+
+  function forceResetActivity() {
+
+    if (!verifiedSessionId || !verifiedCode) {
+
+      setStatus('請先完成管理權限驗證。');
+
+      return;
+
+    }
+
+
+
+
+    const session = getSessions().find(function(item) {
+
+      return String(item.id) === verifiedSessionId;
+
+    });
+
+
+
+
+    if (!session) {
+
+      setStatus('找不到目前活動，請重新選擇。');
+
+      resetAuthorization();
+
+      return;
+
+    }
+
+
+
+
+    const sessionName = session.label || ('活動 ' + verifiedSessionId);
+
+    const firstConfirmation = confirm(
+
+      '即將強制重置以下活動：\n\n' +
+
+      '活動名稱：' + sessionName + '\n' +
+
+      '活動 ID：' + verifiedSessionId + '\n\n' +
+
+      '球友將恢復排隊，球場分配將清除。已完成歷史、累計上場次數、報到及收費資料會保留。'
+
+    );
+
+    if (!firstConfirmation) return;
+
+
+
+
+    const secondConfirmation = confirm(
+
+      '再次確認：確定重置「' + sessionName + '」（ID：' +
+
+      verifiedSessionId + '）？此操作無法還原。'
+
+    );
+
+    if (!secondConfirmation) return;
+
+
+
+
+    const button = document.getElementById('resetBtn');
+
+    button.disabled = true;
+
+    button.textContent = '重置中...';
+
+    setStatus('正在重置活動「' + sessionName + '」...');
+
+
+
+
+    google.script.run
+
+      .withSuccessHandler(function(result) {
+
+        button.disabled = false;
+
+        button.textContent = '強制重置';
+
+
+
+
+        if (!result || result.ok !== true) {
+
+          setStatus('重置未完成：後端未回傳成功結果。');
+
+          return;
+
+        }
+
+
+
+
+        if (result.noOp) {
+
+          setStatus('活動「' + sessionName + '」：' + result.message);
+
+          return;
+
+        }
+
+
+
+
+        setStatus(
+
+          '活動「' + sessionName + '」重置成功。\n' +
+
+          '球友：' + result.playerCount + ' 位；球場：' + result.courtCount + ' 面；' +
+
+          '未完成歷史：' + result.historyCount + ' 筆；進行中紀錄已補結束時間：' +
+
+          result.interruptedCount + ' 筆。'
+
+        );
+
+      })
+
+      .withFailureHandler(function(error) {
+
+        button.disabled = false;
+
+        button.textContent = '強制重置';
+
+        setStatus('重置失敗：' + (error.message || error));
+
+      })
+
+      .forceResetBadmintonSession(verifiedSessionId, verifiedCode);
+
+  }
+
+
+
+
+  function allocateCourts() {
+
+    if (!verifiedSessionId || !verifiedCode) {
+
+      setStatus('請先完成管理權限驗證。');
+
+      return;
+
+    }
+
+
+
+
+    const input = document.getElementById('courtNumbers');
+
+    const btn = document.getElementById('allocateBtn');
+
+    const resultBox = document.getElementById('allocationResult');
+
+
+
+
+    const raw = input.value.trim();
+
+
+
+
+    if (!raw) {
+
+      resultBox.textContent = '請輸入場地編號。';
+
+      return;
+
+    }
+
+
+
+
+    const parts = raw.split(',').map(function(item) {
+
+      return item.trim();
+
+    });
+
+
+
+
+    if (parts.some(function(item) {
+
+      return !/^\d+$/.test(item);
+
+    })) {
+
+      resultBox.textContent =
+
+        '場地編號格式錯誤，請使用數字並以逗號分隔，例如：6,7。';
+
+      return;
+
+    }
+
+
+
+
+    const courts = parts.map(Number);
+
+
+
+
+    if (courts.some(function(number) {
+
+      return !Number.isSafeInteger(number) || number <= 0;
+
+    })) {
+
+      resultBox.textContent = '場地編號必須是正整數。';
+
+      return;
+
+    }
+
+
+
+
+    if (new Set(courts).size !== courts.length) {
+
+      resultBox.textContent = '場地編號不可重複。';
+
+      return;
+
+    }
+
+
+
+
+    if (!confirm(
+
+      '確定要安排場地：' + courts.join(', ') + '？\n\n' +
+
+      '每面場地將安排四位目前排隊中的球友。'
+
+    )) {
+
+      return;
+
+    }
+
+
+
+
+    btn.disabled = true;
+
+    btn.textContent = '排場中...';
+
+    resultBox.textContent = '正在執行自動排場...';
+
+
+
+
+    google.script.run
+
+      .withSuccessHandler(function(response) {
+
+        btn.disabled = false;
+
+        btn.textContent = '開始自動排場';
+
+
+
+
+        let data;
+
+
+
+
+        try {
+
+          data = typeof response === 'string'
+
+            ? JSON.parse(response)
+
+            : response;
+
+        } catch (error) {
+
+          resultBox.textContent =
+
+            '排場程序已回應，但結果格式無法解析：\n' + response;
+
+          return;
+
+        }
+
+
+
+
+        if (!data || !Array.isArray(data.results)) {
+
+          resultBox.textContent =
+
+            typeof response === 'string'
+
+              ? response
+
+              : '排場完成，但沒有可顯示的結果。';
+
+          return;
+
+        }
+
+
+
+
+        let html = '';
+
+
+
+
+        html += '<div class="status">';
+
+        html += '<strong>' + escapeHtml(data.message || '排場完成') + '</strong>';
+
+        html += '<br>安排人數：' + Number(data.assignedCount || 0) + ' 人';
+
+        html += '<br>尚未安排：' + Number(data.waitingCount || 0) + ' 人';
+
+        html += '</div>';
+
+
+
+
+        data.results.forEach(function(item) {
+
+          html += '<div class="result-court">';
+
+          html += '<strong>第 ' + escapeHtml(item.court) + ' 面場地</strong>';
+
+          html += '<div class="result-players">';
+
+
+
+
+          (item.players || []).forEach(function(name, index) {
+
+            html += (index + 1) + '. ' + escapeHtml(name) + '<br>';
+
+          });
+
+
+
+
+          html += '</div></div>';
+
+        });
+
+
+
+
+        resultBox.innerHTML = html;
+
+
+
+
+        setStatus('自動排場執行完成。');
+
+      })
+
+      .withFailureHandler(function(error) {
+
+        btn.disabled = false;
+
+        btn.textContent = '開始自動排場';
+
+
+
+
+        resultBox.textContent = '排場失敗：' + error.message;
+
+        setStatus('排場失敗，請檢查錯誤訊息。');
+
+      })
+
+      .allocateBadmintonCourts(
+
+        verifiedSessionId,
+
+        courts.map(String),
+
+        verifiedCode
+
+      );
+
+  }
+
+
+
+
+  function escapeHtml(value) {
+
+    return String(value).replace(/[&<>"']/g, function(char) {
+
+      return {
+
+        '&': '&amp;',
+
+        '<': '&lt;',
+
+        '>': '&gt;',
+
+        '"': '&quot;',
+
+        "'": '&#39;'
+
+      }[char];
+
+    });
+
+  }
+
+
+
+
+  // ===== 管理驗證碼管理（全域固定碼）=====
+  let adminCodes = [];
+  let adminCodeVisible = [];
+
+  function setAdminCodeMsg(text) {
+    const box = document.getElementById('adminCodeMsg');
+    if (box) box.textContent = text || '';
+  }
+
+  function renderAdminCodes() {
+    const box = document.getElementById('adminCodeList');
+    if (!box) return;
+
+    if (!adminCodes.length) {
+      box.innerHTML = '<div class="muted">目前尚無管理碼。</div>';
+      return;
+    }
+
+    const canDelete = adminCodes.length > 1;
+    let html = '';
+
+    adminCodes.forEach(function (code, index) {
+      const shown = !!adminCodeVisible[index];
+      const display = shown ? escapeHtml(code) : '••••••';
+      html += '<div class="admin-code-row">';
+      html += '<span class="admin-code-value">' + display + '</span>';
+      html += '<button class="icon-btn eye" onclick="toggleAdminCodeVisibility(' + index + ')">' +
+        (shown ? '隱藏' : '顯示') + '</button>';
+      html += '<button class="icon-btn del" onclick="removeAdminCodeHandler(' + index + ')"' +
+        (canDelete ? '' : ' disabled') + '>刪除</button>';
+      html += '</div>';
+    });
+
+    box.innerHTML = html;
+  }
+
+  function loadAdminCodes() {
+    if (!verifiedSessionId || !verifiedCode) return;
+
+    google.script.run
+      .withSuccessHandler(function (response) {
+        if (!response || response.ok !== true) {
+          setAdminCodeMsg(response ? response.message : '無法載入管理碼。');
+          return;
+        }
+        adminCodes = Array.isArray(response.codes) ? response.codes : [];
+        adminCodeVisible = adminCodes.map(function () { return false; });
+        renderAdminCodes();
+      })
+      .withFailureHandler(function (error) {
+        setAdminCodeMsg('載入管理碼失敗：' + error.message);
+      })
+      .getAdminCodes(verifiedSessionId, verifiedCode);
+  }
+
+  function toggleAdminCodeVisibility(index) {
+    if (index < 0 || index >= adminCodes.length) return;
+    adminCodeVisible[index] = !adminCodeVisible[index];
+    renderAdminCodes();
+  }
+
+  function validateNewCodeInput() {
+    const input = document.getElementById('newAdminCode');
+    input.value = input.value.replace(/\D/g, '').slice(0, 6);
+    document.getElementById('addCodeBtn').disabled = input.value.length !== 6;
+  }
+
+  function addAdminCodeHandler() {
+    if (!verifiedSessionId || !verifiedCode) {
+      setStatus('請先完成管理權限驗證。');
+      return;
+    }
+
+    const input = document.getElementById('newAdminCode');
+    const btn = document.getElementById('addCodeBtn');
+    const code = input.value;
+
+    if (!/^\d{6}$/.test(code)) {
+      setAdminCodeMsg('請輸入完整 6 位數字管理碼。');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '新增中...';
+    setAdminCodeMsg('');
+
+    google.script.run
+      .withSuccessHandler(function (response) {
+        btn.textContent = '新增';
+        if (!response || response.ok !== true) {
+          setAdminCodeMsg(response ? response.message : '新增失敗。');
+          btn.disabled = input.value.length !== 6;
+          return;
+        }
+        adminCodes = Array.isArray(response.codes) ? response.codes : adminCodes;
+        adminCodeVisible = adminCodes.map(function () { return false; });
+        input.value = '';
+        renderAdminCodes();
+        setAdminCodeMsg('已新增管理碼。');
+      })
+      .withFailureHandler(function (error) {
+        btn.textContent = '新增';
+        btn.disabled = input.value.length !== 6;
+        setAdminCodeMsg('新增失敗：' + error.message);
+      })
+      .addAdminCode(code, verifiedSessionId, verifiedCode);
+  }
+
+  function removeAdminCodeHandler(index) {
+    if (!verifiedSessionId || !verifiedCode) {
+      setStatus('請先完成管理權限驗證。');
+      return;
+    }
+    if (index < 0 || index >= adminCodes.length) return;
+    if (adminCodes.length <= 1) {
+      setAdminCodeMsg('至少必須保留一組管理碼，無法刪除。');
+      return;
+    }
+
+    const code = adminCodes[index];
+    if (!confirm('確定要刪除管理碼 ' + code + ' 嗎？')) return;
+    setAdminCodeMsg('');
+
+    google.script.run
+      .withSuccessHandler(function (response) {
+        if (!response || response.ok !== true) {
+          setAdminCodeMsg(response ? response.message : '刪除失敗。');
+          return;
+        }
+        adminCodes = Array.isArray(response.codes) ? response.codes : adminCodes;
+        adminCodeVisible = adminCodes.map(function () { return false; });
+        renderAdminCodes();
+        setAdminCodeMsg('已刪除管理碼。');
+      })
+      .withFailureHandler(function (error) {
+        setAdminCodeMsg('刪除失敗：' + error.message);
+      })
+      .removeAdminCode(code, verifiedSessionId, verifiedCode);
+  }
+
+
+
+  // ===== 打球紀錄・球友分級 =====
+  let playerRankData = [];
+  const RANK_LEVELS_UI = ['陌生', '木', '銀', '金'];
+
+  function setPlayerRankMsg(text) {
+    const box = document.getElementById('playerRankMsg');
+    if (box) box.textContent = text || '';
+  }
+
+  function loadPlayerRanks() {
+    setPlayerRankMsg('載入球友分級中...');
+    google.script.run
+      .withSuccessHandler(function (response) {
+        if (!response || response.ok !== true) {
+          setPlayerRankMsg(response && response.message ? response.message : '無法載入分級資料。');
+          return;
+        }
+        playerRankData = Array.isArray(response.players) ? response.players : [];
+        renderPlayerRanks();
+        setPlayerRankMsg('');
+      })
+      .withFailureHandler(function (error) {
+        setPlayerRankMsg('載入分級失敗：' + error.message);
+      })
+      .getPlayerRanks();
+  }
+
+  function renderPlayerRanks() {
+    const box = document.getElementById('playerRankList');
+    if (!box) return;
+
+    if (!playerRankData.length) {
+      box.innerHTML = '<div class="muted">目前尚無球友分級資料。可執行一次 importHistoricalRanks 或完成報到後自動產生。</div>';
+      return;
+    }
+
+    const isAdmin = !!(verifiedSessionId && verifiedCode);
+    let html = '';
+
+    playerRankData.forEach(function (p, index) {
+      const ratePct = Math.round((p.attendanceRate || 0) * 100);
+      html += '<div class="rank-row">';
+      html += '<span class="rank-badge rank-' + escapeHtml(p.rank) + '">' + escapeHtml(p.rank) + ' +' + (p.surcharge) + '</span>';
+      html += '<span class="rank-name">' + escapeHtml(p.name) + '</span>';
+      html += '<span class="rank-meta">出席 ' + (p.attended) + '/' + (p.registered) + '（' + ratePct + '%）</span>';
+
+      if (isAdmin) {
+        // 等級下拉：只能升不能降 → 比目前等級低的選項 disable。
+        let opts = '';
+        RANK_LEVELS_UI.forEach(function (lv) {
+          const lower = RANK_LEVELS_UI.indexOf(lv) < RANK_LEVELS_UI.indexOf(p.rank);
+          opts += '<option value="' + lv + '"' + (lv === p.rank ? ' selected' : '') + (lower ? ' disabled' : '') + '>' + lv + '</option>';
+        });
+        html += '<select class="rank-select" id="rankSelect_' + index + '" onchange="setPlayerRankHandler(' + index + ')">' + opts + '</select>';
+        html += '<label class="rank-line"><input type="checkbox" ' + (p.lineGroup ? 'checked' : '') + ' onchange="togglePlayerLineGroupHandler(' + index + ')">LINE群組</label>';
+      } else if (p.lineGroup) {
+        html += '<span class="rank-meta">LINE群組✓</span>';
+      }
+
+      html += '</div>';
+    });
+
+    box.innerHTML = html;
+  }
+
+  function setPlayerRankHandler(index) {
+    if (!verifiedSessionId || !verifiedCode) {
+      setPlayerRankMsg('請先完成管理權限驗證。');
+      return;
+    }
+    const p = playerRankData[index];
+    if (!p) return;
+    const sel = document.getElementById('rankSelect_' + index);
+    if (!sel) return;
+    const newRank = sel.value;
+
+    setPlayerRankMsg('更新中...');
+    google.script.run
+      .withSuccessHandler(function (response) {
+        if (!response || response.ok !== true) {
+          setPlayerRankMsg(response ? response.message : '設定失敗。');
+          sel.value = p.rank; // 還原
+          return;
+        }
+        loadPlayerRanks();
+      })
+      .withFailureHandler(function (error) {
+        setPlayerRankMsg('設定失敗：' + error.message);
+        sel.value = p.rank;
+      })
+      .setPlayerRank(p.name, newRank, verifiedSessionId, verifiedCode);
+  }
+
+  function togglePlayerLineGroupHandler(index) {
+    if (!verifiedSessionId || !verifiedCode) {
+      setPlayerRankMsg('請先完成管理權限驗證。');
+      loadPlayerRanks();
+      return;
+    }
+    const p = playerRankData[index];
+    if (!p) return;
+
+    setPlayerRankMsg('更新中...');
+    google.script.run
+      .withSuccessHandler(function (response) {
+        if (!response || response.ok !== true) {
+          setPlayerRankMsg(response ? response.message : '切換失敗。');
+          loadPlayerRanks();
+          return;
+        }
+        loadPlayerRanks();
+      })
+      .withFailureHandler(function (error) {
+        setPlayerRankMsg('切換失敗：' + error.message);
+        loadPlayerRanks();
+      })
+      .togglePlayerLineGroup(p.name, verifiedSessionId, verifiedCode);
+  }
+
+
+
+  loadData();
+
+</script>
+
+
+
+
+</body>
+
+</html>
