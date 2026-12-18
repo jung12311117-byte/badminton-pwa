@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>報到收費｜羽球管理</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2E7D32">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="羽球">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <style>
+    body{font-family:"Microsoft JhengHei","微軟正黑體",system-ui,sans-serif;margin:0;background:#F1F5F2;color:#1d2b20;}
+    header{background:linear-gradient(160deg,#2E7D32,#1B5E20);color:#fff;padding:18px 20px;}
+    header a{color:#fff;text-decoration:none;font-size:14px;opacity:.9;}
+    .wrap{max-width:560px;margin:0 auto;padding:20px;}
+    .note{background:#fff;border-left:4px solid #2E7D32;border-radius:10px;padding:16px 18px;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+    .note h2{margin:0 0 10px;font-size:18px;}
+    .note ol{line-height:1.7;padding-left:20px;}
+    code{background:#EEF3EF;padding:1px 6px;border-radius:5px;font-size:13px;}
+  </style>
+</head>
+<body>
+  <header><a href="index.html">← 返回</a></header>
+  <div class="wrap">
+    <div class="note">
+      <h2>報到收費頁（待放入你的 checkin.html）</h2>
+      <p>這個檔案是佔位頁。你的「報到收費」頁面原始碼（<code>checkin.html</code>）目前不在這個工作區，需要你把它放進來。放法只要兩步：</p>
+      <ol>
+        <li>打開你 Apps Script 裡的 <code>checkin.html</code>，<b>全選複製</b>，整個覆蓋掉這個 <code>checkin.html</code> 的內容。</li>
+        <li>在覆蓋後的檔案裡，找到第一個 <code>&lt;script&gt;</code>，在它<b>前面</b>加一行：<br>
+          <code>&lt;script src="app.js"&gt;&lt;/script&gt;</code><br>
+          並把開頭 <code>&lt;head&gt;</code> 裡的 <code>&lt;base target="_top"&gt;</code> 這行<b>刪掉</b>（那是 Apps Script 專用的）。</li>
+      </ol>
+      <p>這樣所有 <code>google.script.run</code> 會自動改走後端 API，UI 完全不用改。詳細說明見「部署步驟.md」。</p>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
