@@ -31,7 +31,7 @@ const DEBUG = false;
  *     沒有就留空字串 ''，卡片會顯示「即將上線」。
  * =================================================================== */
 const LINKS = {
-  signup: '',    // 報名（flex_badminton_form 的 Apps Script Web App URL）
+  signup: 'signup.html',    // 報名（本地 PWA 頁 signup.html）
   selfCourt: '', // 自主排場（Apps Script Web App URL）
   venue: '',     // 羽球館查找（Google 地圖或網頁 URL，可留空）
   records: '',   // 打球紀錄（若之後做成本地頁就填 'records.html'）
@@ -226,5 +226,11 @@ if ('serviceWorker' in navigator) {
 }
 
 /* 對外暴露，方便頁面直接用（也可不用，shim 已自動接管 google.script.run） */
+/* callGAS 是 callBackend 的別名，讓 play.html 等頁面可以直接用 callGAS(fn, ...args) */
+window.callGAS = function(action) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  return callBackend(action, args);
+};
+
 window.PWA = { callBackend: callBackend, API_URL: API_URL, LINKS: LINKS };
 window.LINKS = LINKS;
