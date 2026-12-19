@@ -19,7 +19,7 @@
  * 取得方式見「部署步驟.md」第 3 步。
  * 範例：https://script.google.com/macros/s/AKfycb.../exec
  */
-const API_URL = 'https://script.google.com/macros/s/AKfycbww6nKIqVbYhnIo7RNIqJ8G8D1qtvPnnzcSLO-72ndQVowKW3QaGEYk5dzGiHYvN_TW/exec';
+const API_URL = 'https://badminton-api.jung12311117.workers.dev/';
 
 /* 是否顯示除錯訊息（要除錯時改成 true） */
 const DEBUG = false;
