@@ -6,15 +6,16 @@
 <title>🏸 揪團報名看板 v4</title>
 <style>
 :root {
-  --bg: #F4F6F8;
+  --bg: #F1F5F2;
   --card: #FFFFFF;
-  --header: #1F2937;
+  --header: #1B5E20;
   --header-text: #FFFFFF;
   --text: #111827;
   --muted: #6B7280;
   --border: #E5E7EB;
-  --green: #10B981;
-  --green-hover: #059669;
+  --green: #2E7D32;
+  --green-hover: #1B5E20;
+  --green-dk: #1B5E20;
   --red: #EF4444;
   --red-hover: #DC2626;
   --blue-light: #DBEAFE;
@@ -33,7 +34,7 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
-  font-family: -apple-system, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-family: "Microsoft JhengHei", -apple-system, "Segoe UI", "PingFang TC", sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
@@ -409,7 +410,7 @@ body {
   font-size: var(--fs-btn);
   font-weight: 700;
   cursor: pointer;
-  background: linear-gradient(135deg, var(--green) 0%, var(--blue-text) 100%);
+  background: linear-gradient(135deg, var(--green) 0%, var(--green-dk, #1B5E20) 100%);
   letter-spacing: 1.5px;
   box-shadow: 0 4px 10px rgba(0,0,0,0.08);
   transition: 0.15s;
