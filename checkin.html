@@ -1,42 +1,1927 @@
 <!DOCTYPE html>
+
 <html lang="zh-Hant">
+
 <head>
+
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>報到收費｜羽球管理</title>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#2E7D32">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="羽球">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+
+  <meta name="viewport"
+
+        content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+
+
+
+
   <style>
-    body{font-family:"Microsoft JhengHei","微軟正黑體",system-ui,sans-serif;margin:0;background:#F1F5F2;color:#1d2b20;}
-    header{background:linear-gradient(160deg,#2E7D32,#1B5E20);color:#fff;padding:18px 20px;}
-    header a{color:#fff;text-decoration:none;font-size:14px;opacity:.9;}
-    .wrap{max-width:560px;margin:0 auto;padding:20px;}
-    .note{background:#fff;border-left:4px solid #2E7D32;border-radius:10px;padding:16px 18px;box-shadow:0 2px 8px rgba(0,0,0,.06);}
-    .note h2{margin:0 0 10px;font-size:18px;}
-    .note ol{line-height:1.7;padding-left:20px;}
-    code{background:#EEF3EF;padding:1px 6px;border-radius:5px;font-size:13px;}
+
+    * { box-sizing: border-box; }
+
+
+
+
+    body {
+
+      margin: 0;
+
+      padding: 16px;
+
+      padding-bottom: 40px;
+
+      font-family: Arial, "Noto Sans TC", sans-serif;
+
+      background: #f4f6f8;
+
+      color: #222;
+
+    }
+
+
+
+
+    .container { max-width: 600px; margin: auto; }
+
+
+
+
+    h2 {
+
+      margin: 4px 0 18px;
+
+      font-size: 23px;
+
+    }
+
+
+
+
+    .card {
+
+      background: white;
+
+      border-radius: 14px;
+
+      padding: 16px;
+
+      margin-bottom: 14px;
+
+      box-shadow: 0 2px 8px rgba(0,0,0,.05);
+
+    }
+
+
+
+
+    .muted { color: #888; font-size: 13px; }
+
+
+
+
+    select {
+
+      width: 100%;
+
+      padding: 13px;
+
+      border: 1px solid #ddd;
+
+      border-radius: 9px;
+
+      background: white;
+
+      font-size: 16px;
+
+      margin-top: 8px;
+
+    }
+
+
+
+
+    .stats {
+
+      display: grid;
+
+      grid-template-columns: repeat(3, 1fr);
+
+      gap: 8px;
+
+      text-align: center;
+
+    }
+
+
+
+
+    .stat {
+
+      background: #f5f7fa;
+
+      padding: 13px 5px;
+
+      border-radius: 10px;
+
+    }
+
+
+
+
+    .stat strong {
+
+      display: block;
+
+      font-size: 23px;
+
+      margin-bottom: 4px;
+
+    }
+
+
+
+
+    .stat span {
+
+      font-size: 12px;
+
+      color: #777;
+
+    }
+
+
+
+
+    .person {
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 8px;
+
+      padding: 14px 0;
+
+      border-bottom: 1px solid #eee;
+
+    }
+
+
+
+
+    .person:last-child { border-bottom: none; }
+
+
+
+
+    .person-name {
+
+      font-size: 16px;
+
+      font-weight: 600;
+
+      flex: 1;
+
+    }
+
+
+
+
+    .person-info { flex: 1; min-width: 0; }
+
+
+
+
+    .person-amount {
+
+      font-size: 12px;
+
+      color: #888;
+
+      margin-top: 5px;
+
+      font-weight: normal;
+
+      line-height: 1.6;
+
+    }
+
+
+
+
+    .price-type-select {      display: block;
+      width: 126px;
+
+      max-width: 100%;
+
+      margin-top: 7px;
+
+      padding: 7px 9px;
+
+      border: 1px solid #ddd;
+
+      border-radius: 8px;
+
+      font-size: 13px;
+
+      font-weight: 600;
+
+    }
+
+    .price-group { background: #fff4c2; border-color: #ead77e; }
+    .price-dropin { background: #e2f5e7; border-color: #a8d8b2; }
+
+    .actions { display: flex; gap: 15px; }
+
+
+
+
+    .check {
+
+      display: flex;
+
+      flex-direction: column;
+
+      align-items: center;
+
+      gap: 5px;
+
+      font-size: 11px;
+
+      color: #777;
+
+      min-width: 42px;
+
+    }
+
+
+
+
+    input[type="checkbox"] {
+
+      width: 25px;
+
+      height: 25px;
+
+      accent-color: #16865c;
+
+      cursor: pointer;
+
+      margin: 0;
+
+    }
+
+
+
+
+    input:disabled { opacity: .4; }
+
+
+
+
+    button {
+
+      border: none;
+
+      border-radius: 9px;
+
+      padding: 12px 16px;
+
+      font-size: 14px;
+
+      cursor: pointer;
+
+    }
+
+
+
+
+    .refresh {
+
+      background: #e9eef5;
+
+      color: #333;
+
+      width: 100%;
+
+    }
+
+
+
+
+    .status {
+
+      font-size: 13px;
+
+      color: #777;
+
+      text-align: center;
+
+      padding: 10px;
+
+    }
+
+
+
+
+    .section-title {
+
+      font-size: 17px;
+
+      font-weight: bold;
+
+      margin-bottom: 12px;
+
+    }
+
+
+
+
+    .empty {
+
+      text-align: center;
+
+      color: #999;
+
+      padding: 25px 10px;
+
+    }
+
+
+
+
+    .error { color: #c62828; white-space: pre-wrap; }
+
+
+
+
+    .finance-grid {
+
+      display: grid;
+
+      grid-template-columns: repeat(2, 1fr);
+
+      gap: 10px;
+
+    }
+
+
+
+
+    .finance-item {
+
+      background: #f5f7fa;
+
+      padding: 13px;
+
+      border-radius: 10px;
+
+    }
+
+
+
+
+    .finance-item span {
+
+      display: block;
+
+      font-size: 12px;
+
+      color: #777;
+
+    }
+
+
+
+
+    .finance-item strong {
+
+      display: block;
+
+      font-size: 21px;
+
+      margin-top: 5px;
+
+    }
+
+
+
+
+    .unpaid-person {
+
+      display: flex;
+
+      justify-content: space-between;
+
+      align-items: center;
+
+      gap: 10px;
+
+      padding: 10px 0;
+
+      border-bottom: 1px solid #eee;
+
+    }
+
+
+
+
+    .unpaid-person:last-child { border-bottom: none; }
+
+
+
+
+    .whole-card { border: 1px solid #e5eaf0; }
+
+
+
+
+    @media (max-width: 380px) {
+
+      body { padding: 10px; }
+
+      .actions { gap: 9px; }
+
+      .person-name { font-size: 14px; }
+
+      .finance-item strong { font-size: 19px; }
+
+    }
+
   </style>
+
 </head>
+
+
+
+
 <body>
-  <header><a href="index.html">← 返回</a></header>
-  <div class="wrap">
-    <div class="note">
-      <h2>報到收費頁（待放入你的 checkin.html）</h2>
-      <p>這個檔案是佔位頁。你的「報到收費」頁面原始碼（<code>checkin.html</code>）目前不在這個工作區，需要你把它放進來。放法只要兩步：</p>
-      <ol>
-        <li>打開你 Apps Script 裡的 <code>checkin.html</code>，<b>全選複製</b>，整個覆蓋掉這個 <code>checkin.html</code> 的內容。</li>
-        <li>在覆蓋後的檔案裡，找到第一個 <code>&lt;script&gt;</code>，在它<b>前面</b>加一行：<br>
-          <code>&lt;script src="app.js"&gt;&lt;/script&gt;</code><br>
-          並把開頭 <code>&lt;head&gt;</code> 裡的 <code>&lt;base target="_top"&gt;</code> 這行<b>刪掉</b>（那是 Apps Script 專用的）。</li>
-      </ol>
-      <p>這樣所有 <code>google.script.run</code> 會自動改走後端 API，UI 完全不用改。詳細說明見「部署步驟.md」。</p>
-    </div>
+
+<div class="container">
+
+
+
+
+  <h2>🏸 羽球報到收費管理</h2>
+
+
+
+
+  <div class="card">
+
+    <div class="muted">活動場次</div>
+
+    <select id="sessionSelect" onchange="changeSession()">
+
+      <option value="">讀取中...</option>
+
+    </select>
+
+
+
+
+    <div class="muted" style="margin-top:16px">報名時段</div>
+
+    <select id="blockSelect" onchange="renderPage()">
+
+      <option value="">請選擇時段</option>
+
+    </select>
+
   </div>
-  <script src="app.js"></script>
+
+
+
+
+  <div class="card whole-card">
+
+    <div class="section-title">📊 整場活動總結算</div>
+
+
+
+
+    <div class="stats">
+
+      <div class="stat">
+
+        <strong id="wholeTotalCount">0</strong>
+
+        <span>總報名人數</span>
+
+      </div>
+
+      <div class="stat">
+
+        <strong id="wholeCheckinCount">0</strong>
+
+        <span>已報到人數</span>
+
+      </div>
+
+      <div class="stat">
+
+        <strong id="wholePaidCount">0</strong>
+
+        <span>已完成收費</span>
+
+      </div>
+
+    </div>
+
+
+
+
+    <div style="height:14px"></div>
+
+
+
+
+    <div class="finance-grid">
+
+      <div class="finance-item">
+
+        <span>整場應收</span>
+
+        <strong id="wholeExpectedAmount">$0</strong>
+
+      </div>
+
+      <div class="finance-item">
+
+        <span>整場實收</span>
+
+        <strong id="wholeReceivedAmount">$0</strong>
+
+      </div>
+
+      <div class="finance-item">
+
+        <span>整場未收</span>
+
+        <strong id="wholeUnpaidAmount">$0</strong>
+
+      </div>
+
+      <div class="finance-item">
+
+        <span>收費完成率</span>
+
+        <strong id="wholePaidRate">0%</strong>
+
+      </div>
+
+    </div>
+
+
+
+
+    <div class="section-title" style="margin-top:18px">
+
+      📋 整場尚未收費名單
+
+    </div>
+
+
+
+
+    <div id="wholeUnpaidList">
+
+      <div class="empty">目前沒有資料</div>
+
+    </div>
+
+  </div>
+
+
+
+
+  <div class="card">
+
+    <div class="stats">
+
+      <div class="stat">
+
+        <strong id="totalCount">0</strong>
+
+        <span>報名人數</span>
+
+      </div>
+
+      <div class="stat">
+
+        <strong id="checkinCount">0</strong>
+
+        <span>已報到</span>
+
+      </div>
+
+      <div class="stat">
+
+        <strong id="paidCount">0</strong>
+
+        <span>已收費人數</span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+
+  <div class="card">
+
+    <div class="section-title">💰 活動收費結算</div>
+
+
+
+
+    <div class="finance-grid">
+
+      <div class="finance-item">
+
+        <span>應收總額</span>
+
+        <strong id="expectedAmount">$0</strong>
+
+      </div>
+
+      <div class="finance-item">
+
+        <span>實收總額</span>
+
+        <strong id="receivedAmount">$0</strong>
+
+      </div>
+
+      <div class="finance-item">
+
+        <span>未收金額</span>
+
+        <strong id="unpaidAmount">$0</strong>
+
+      </div>
+
+      <div class="finance-item">
+
+        <span>收費完成率</span>
+
+        <strong id="paidRate">0%</strong>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+
+  <div class="card">
+
+    <div class="section-title">球友名單</div>
+
+
+
+
+    <div class="muted" style="margin-bottom:12px">
+
+      分別勾選報到及收費，系統會自動保存。同一球友跨時段同步。
+
+    </div>
+
+
+
+
+    <div id="roster">
+
+      <div class="empty">正在讀取名單...</div>
+
+    </div>
+
+  </div>
+
+
+
+
+  <button class="refresh" onclick="loadData()">↻ 重新整理名單</button>
+
+  <div id="status" class="status">準備連線...</div>
+
+
+
+</div>
+
+
+
+<script src="app.js"></script>
+
+<script>
+
+  let allData = [];
+
+  let savingCount = 0;
+
+
+
+
+  function setStatus(message, isError = false) {
+
+    const el = document.getElementById('status');
+
+    el.textContent = message;
+
+    el.className = isError ? 'status error' : 'status';
+
+  }
+
+
+
+
+  function money(value) {
+
+    return '$' + Number(value || 0).toLocaleString();
+
+  }
+
+
+
+
+  function loadData() {
+
+    setStatus('正在讀取報名資料...');
+
+
+
+
+    document.getElementById('roster').innerHTML =
+
+      '<div class="empty">正在讀取名單...</div>';
+
+
+
+
+    google.script.run
+
+      .withSuccessHandler(function(data) {
+
+        allData = Array.isArray(data) ? data : [];
+
+        renderSessionOptions();
+
+        setStatus('名單讀取完成');
+
+      })
+
+      .withFailureHandler(function(error) {
+
+        setStatus('讀取失敗：' + error.message, true);
+
+        document.getElementById('roster').innerHTML =
+
+          '<div class="empty">無法讀取資料</div>';
+
+      })
+
+      .getCheckInManagementData();
+
+  }
+
+
+
+
+  // 解析場次日期（label 取 M/D，跨年修正）；解析不到回傳 null
+
+  function sessionLabelDate(label, now) {
+
+    const dateMatch = String(label || '').match(/^\s*(\d{1,2})\/(\d{1,2})/);
+
+    if (!dateMatch) return null;
+
+
+
+
+    const month = Number(dateMatch[1]);
+
+    const day = Number(dateMatch[2]);
+
+
+
+
+    let year = now.getFullYear();
+
+    let eventDate = new Date(year, month - 1, day);
+
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    const diffDays = (eventDate - today) / 86400000;
+
+
+
+
+    if (diffDays < -180) year++;
+
+    else if (diffDays > 180) year--;
+
+
+
+
+    eventDate = new Date(year, month - 1, day);
+
+
+
+
+    return eventDate.getTime();
+
+  }
+
+
+
+
+  function renderSessionOptions() {
+
+    const select = document.getElementById('sessionSelect');
+
+    select.innerHTML = '';
+
+
+
+
+    if (!allData.length) {
+
+      select.innerHTML = '<option value="">目前沒有活動</option>';
+
+      document.getElementById('blockSelect').innerHTML = '';
+
+      renderPage();
+
+      return;
+
+    }
+
+
+
+
+    const now = new Date();
+
+
+
+
+    const order = allData.map(function(session, index) {
+
+      return { index: index, time: sessionLabelDate(session.sessionLabel, now) };
+
+    });
+
+
+
+
+    order.sort(function(a, b) {
+
+      if (a.time === null && b.time === null) return 0;
+
+      if (a.time === null) return 1;
+
+      if (b.time === null) return -1;
+
+      return b.time - a.time;
+
+    });
+
+
+
+
+    order.forEach(function(item) {
+
+      const session = allData[item.index];
+
+      const option = document.createElement('option');
+
+      option.value = item.index;
+
+      option.textContent = session.sessionLabel;
+
+      select.appendChild(option);
+
+    });
+
+
+
+
+    select.value = String(allData.length - 1);
+
+
+
+
+    changeSession();
+
+  }
+
+
+
+
+  function changeSession() {
+
+    const sessionIndex =
+
+      Number(document.getElementById('sessionSelect').value);
+
+
+
+
+    const session = allData[sessionIndex];
+
+    const select = document.getElementById('blockSelect');
+
+    select.innerHTML = '';
+
+
+
+
+    if (!session || !session.blocks.length) {
+
+      select.innerHTML = '<option value="">沒有報名時段</option>';
+
+      renderPage();
+
+      return;
+
+    }
+
+
+
+
+    session.blocks.forEach(function(block, index) {
+
+      const option = document.createElement('option');
+
+      option.value = index;
+
+      option.textContent = block.label || block.blockId;
+
+      select.appendChild(option);
+
+    });
+
+
+
+
+    renderPage();
+
+  }
+
+
+
+
+  function getCurrentSession() {
+
+    const index = Number(document.getElementById('sessionSelect').value);
+
+    return allData[index] || null;
+
+  }
+
+
+
+
+  function getCurrentBlock() {
+
+    const session = getCurrentSession();
+
+    const index = Number(document.getElementById('blockSelect').value);
+
+
+
+
+    if (!session || !session.blocks.length) return null;
+
+    return session.blocks[index] || null;
+
+  }
+
+
+
+
+  function renderPage() {
+
+    const session = getCurrentSession();
+
+    updateWholeStats(session);
+
+
+
+
+    const block = getCurrentBlock();
+
+    const roster = document.getElementById('roster');
+
+
+
+
+    if (!block) {
+
+      roster.innerHTML = '<div class="empty">目前沒有報名資料</div>';
+
+      updateStats([]);
+
+      return;
+
+    }
+
+
+
+
+    const attendees = block.attendees || [];
+
+
+
+
+    if (!attendees.length) {
+
+      roster.innerHTML = '<div class="empty">目前尚無報名者</div>';
+
+      updateStats([]);
+
+      return;
+
+    }
+
+
+
+
+    roster.innerHTML = '';
+
+
+
+
+    attendees.forEach(function(person, index) {
+
+      const row = document.createElement('div');
+
+      row.className = 'person';
+
+
+
+
+      const info = document.createElement('div');
+
+      info.className = 'person-info';
+
+
+
+
+      const name = document.createElement('div');
+
+      name.className = 'person-name';
+
+      name.textContent = person.name;
+
+
+
+
+      const amountText = document.createElement('div');
+
+      amountText.className = 'person-amount';
+
+
+
+
+      const totalAmount = Number(
+
+        person.totalAmount !== undefined
+
+          ? person.totalAmount
+
+          : person.amount || 0
+
+      );
+
+
+
+
+      const totalUnpaid = Number(
+
+        person.totalUnpaid !== undefined
+
+          ? person.totalUnpaid
+
+          : (person.paid ? 0 : totalAmount)
+
+      );
+
+
+
+
+      const isMultiBlock = Number(person.blockCount || 1) > 1;
+
+      amountText.textContent = isMultiBlock
+
+        ? '整場應收 ' + money(totalAmount) +
+
+          (person.paid
+
+            ? '｜已收清'
+
+            : '｜整場未付 ' + money(totalUnpaid))
+
+        : '本時段應收 ' + money(person.amount || 0) +
+
+          '｜整場應收 ' + money(totalAmount) +
+
+          (person.paid
+
+            ? '｜已收清'
+
+            : '｜整場未付 ' + money(totalUnpaid));
+
+
+
+      info.appendChild(name);
+      const priceSelect = document.createElement('select');
+      priceSelect.className = 'price-type-select';
+      ['群友價', '臨打價'].forEach(function(type) {
+        const option = document.createElement('option');
+        option.value = type;
+        option.textContent = type;
+        priceSelect.appendChild(option);
+      });
+      priceSelect.value = person.priceType || '群友價';
+      priceSelect.classList.add(
+        priceSelect.value === '臨打價' ? 'price-dropin' : 'price-group'
+      );
+      priceSelect.addEventListener('change', function() {
+        updatePriceType(index, priceSelect.value);
+      });
+      info.appendChild(priceSelect);
+
+      info.appendChild(amountText);
+
+
+
+
+      const actions = document.createElement('div');
+
+      actions.className = 'actions';
+
+
+
+
+      actions.appendChild(
+
+        createCheckbox('報到', person.checkedIn, index, 'checkedIn')
+
+      );
+
+
+
+
+      actions.appendChild(
+
+        createCheckbox('收費', person.paid, index, 'paid')
+
+      );
+
+
+
+
+      row.appendChild(info);
+
+      row.appendChild(actions);
+
+      roster.appendChild(row);
+
+    });
+
+
+
+
+    updateStats(attendees);
+
+  }
+
+
+
+
+  function createCheckbox(label, checked, index, field) {
+
+    const wrapper = document.createElement('label');
+
+    wrapper.className = 'check';
+
+
+
+
+    const text = document.createElement('span');
+
+    text.textContent = label;
+
+
+
+
+    const input = document.createElement('input');
+
+    input.type = 'checkbox';
+
+    input.checked = checked === true;
+
+
+
+
+    input.addEventListener('change', function() {
+
+      updateStatus(index, field, input.checked, input);
+
+    });
+
+
+
+
+    wrapper.appendChild(text);
+
+    wrapper.appendChild(input);
+
+
+
+
+    return wrapper;
+
+  }
+
+
+
+
+  /**
+
+   * 前端同步同一場次、同一姓名的所有時段。
+
+   */
+
+  /**
+   * 依價格類型計算金額，與後端規則一致。
+   */
+  function calculateLocalPrice(baseAmount, priceType) {
+    const base = Number(baseAmount || 0);
+    return priceType === '臨打價' ? base + 30 : base;
+  }
+
+  /**
+   * 同一場次、同一姓名的價格類型跨時段共用，並重新計算整場金額。
+   */
+  function updateLocalPriceType(session, name, priceType) {
+    let summedBase = 0;
+    let totalHours = 0;
+    let blockCount = 0;
+    let surchargeAssigned = false;
+
+    session.blocks.forEach(function(block) {
+      (block.attendees || []).forEach(function(person) {
+        if (String(person.name).trim() !== String(name).trim()) return;
+
+        person.priceType = priceType;
+        blockCount++;
+
+        const base = Number(person.baseAmount || 0);
+        const surcharge = (
+          priceType === '臨打價' && !surchargeAssigned
+        ) ? 30 : 0;
+
+        person.amount = base + surcharge;
+        if (surcharge > 0) surchargeAssigned = true;
+        summedBase += base;
+        totalHours += Number(block.hours || 0);
+      });
+    });
+
+    const listedFullSessionPrice = session.feeRules
+      ? session.feeRules[totalHours]
+      : undefined;
+    const baseTotal = listedFullSessionPrice !== undefined
+      ? Number(listedFullSessionPrice)
+      : summedBase;
+    const totalAmount = baseTotal + (priceType === '臨打價' ? 30 : 0);
+
+    session.blocks.forEach(function(block) {
+      (block.attendees || []).forEach(function(person) {
+        if (String(person.name).trim() !== String(name).trim()) return;
+        person.totalAmount = totalAmount;
+        person.totalUnpaid = person.paid ? 0 : totalAmount;
+        person.blockCount = blockCount;
+      });
+    });
+  }
+
+  function updateLocalSharedStatus(session, name, field, value) {
+
+    session.blocks.forEach(function(block) {
+
+      (block.attendees || []).forEach(function(person) {
+
+        if (String(person.name).trim() === String(name).trim()) {
+
+          person[field] = value;
+
+        }
+
+      });
+
+    });
+
+  }
+
+
+
+
+  function updatePriceType(index, priceType) {
+    const session = getCurrentSession();
+    const block = getCurrentBlock();
+    if (!session || !block) return;
+
+    const person = block.attendees[index];
+    if (!person) return;
+
+    const name = person.name;
+    const oldPriceType = person.priceType || '群友價';
+
+    updateLocalPriceType(session, name, priceType);
+    renderPage();
+    savingCount++;
+    setStatus('正在保存價格類型...');
+
+    google.script.run
+      .withSuccessHandler(function() {
+        savingCount--;
+        setStatus(savingCount > 0 ? '還有資料正在保存...' : '✓ 價格類型保存成功');
+        renderPage();
+      })
+      .withFailureHandler(function(error) {
+        savingCount--;
+        updateLocalPriceType(session, name, oldPriceType);
+        renderPage();
+        setStatus('價格類型保存失敗：' + error.message, true);
+      })
+      .updateCheckInFeePriceType(
+        session.sessionId,
+        block.blockId,
+        name,
+        priceType
+      );
+  }
+
+  function updateStatus(index, field, checked, input) {
+
+    const session = getCurrentSession();
+
+    const block = getCurrentBlock();
+
+
+
+
+    if (!block || !session) return;
+
+
+
+
+    const person = block.attendees[index];
+
+    if (!person) return;
+
+
+
+
+    const name = person.name;
+
+
+
+
+    // 保存前記錄同一球友所有時段的原始狀態。
+
+    const originalValues = [];
+
+
+
+
+    session.blocks.forEach(function(targetBlock) {
+
+      (targetBlock.attendees || []).forEach(function(targetPerson) {
+
+        if (String(targetPerson.name).trim() === String(name).trim()) {
+
+          originalValues.push({
+
+            person: targetPerson,
+
+            value: targetPerson[field]
+
+          });
+
+        }
+
+      });
+
+    });
+
+
+
+
+    // 立即同步前端所有時段。
+
+    updateLocalSharedStatus(session, name, field, checked);
+
+
+
+
+    input.disabled = true;
+
+    savingCount++;
+
+    setStatus('正在保存...');
+
+
+
+
+    renderPage();
+
+
+
+
+    google.script.run
+
+      .withSuccessHandler(function() {
+
+        savingCount--;
+
+        input.disabled = false;
+
+
+
+
+        setStatus(
+
+          savingCount > 0 ? '還有資料正在保存...' : '✓ 保存成功'
+
+        );
+
+
+
+
+        // 後端成功後，重新確保所有時段狀態一致。
+
+        updateLocalSharedStatus(session, name, field, checked);
+
+        renderPage();
+
+      })
+
+      .withFailureHandler(function(error) {
+
+        savingCount--;
+
+
+
+
+        // 失敗時還原同一球友所有時段。
+
+        originalValues.forEach(function(item) {
+
+          item.person[field] = item.value;
+
+        });
+
+
+
+
+        renderPage();
+
+        setStatus('保存失敗：' + error.message, true);
+
+      })
+
+      .updateCheckInFeeStatus(
+
+        session.sessionId,
+
+        block.blockId,
+
+        name,
+
+        field === 'checkedIn' ? '已報到' : '已收費',
+
+        checked
+
+      );
+
+  }
+
+
+
+
+  /**
+
+   * 單一時段統計：
+
+   * 金額只計算當前時段自己的應收。
+
+   */
+
+  function updateStats(attendees) {
+
+    const total = attendees.length;
+
+
+
+
+    const checkedIn = attendees.filter(
+
+      p => p.checkedIn === true
+
+    ).length;
+
+
+
+
+    const paidPeople = attendees.filter(
+
+      p => p.paid === true
+
+    );
+
+
+
+
+    const expected = attendees.reduce(
+
+      (sum, p) => sum + Number(p.amount || 0),
+
+      0
+
+    );
+
+
+
+
+    const received = paidPeople.reduce(
+
+      (sum, p) => sum + Number(p.amount || 0),
+
+      0
+
+    );
+
+
+
+
+    const unpaid = expected - received;
+
+
+
+
+    const rate = expected > 0
+
+      ? Math.round(received / expected * 100)
+
+      : 0;
+
+
+
+
+    document.getElementById('totalCount').textContent = total;
+
+    document.getElementById('checkinCount').textContent = checkedIn;
+
+    document.getElementById('paidCount').textContent = paidPeople.length;
+
+
+
+
+    document.getElementById('expectedAmount').textContent =
+
+      money(expected);
+
+
+
+
+    document.getElementById('receivedAmount').textContent =
+
+      money(received);
+
+
+
+
+    document.getElementById('unpaidAmount').textContent =
+
+      money(unpaid);
+
+
+
+
+    document.getElementById('paidRate').textContent = rate + '%';
+
+
+
+  }
+
+
+
+
+  /**
+
+   * 整場統計：
+
+   * 以不重複姓名彙總。
+
+   * 已收費狀態為整場共用，因此 paid=true 時，
+
+   * 該球友整場應收金額全部計入實收。
+
+   */
+
+  function updateWholeStats(session) {
+
+    const list = document.getElementById('wholeUnpaidList');
+
+
+
+
+    if (!session || !Array.isArray(session.blocks)) {
+
+      document.getElementById('wholeTotalCount').textContent = 0;
+
+      document.getElementById('wholeCheckinCount').textContent = 0;
+
+      document.getElementById('wholePaidCount').textContent = 0;
+
+
+
+
+      document.getElementById('wholeExpectedAmount').textContent = '$0';
+
+      document.getElementById('wholeReceivedAmount').textContent = '$0';
+
+      document.getElementById('wholeUnpaidAmount').textContent = '$0';
+
+      document.getElementById('wholePaidRate').textContent = '0%';
+
+
+
+
+      list.innerHTML = '<div class="empty">目前沒有資料</div>';
+
+      return;
+
+    }
+
+
+
+
+    const peopleMap = new Map();
+
+
+
+
+    session.blocks.forEach(function(block) {
+
+      (block.attendees || []).forEach(function(person) {
+
+        const name = String(person.name || '').trim();
+
+        if (!name) return;
+
+
+
+
+        if (!peopleMap.has(name)) {
+
+          peopleMap.set(name, {
+
+            name: name,
+
+            expected: 0,
+
+            paid: false,
+
+            checkedIn: false
+
+          });
+
+        }
+
+
+
+
+        const record = peopleMap.get(name);
+
+
+
+
+        // 整場應收採用報名版總時數價格，每位球友只計一次。
+
+        record.expected = Number(person.totalAmount || person.amount || 0);
+
+
+
+
+        // 跨時段共用狀態。
+
+        record.paid = record.paid || person.paid === true;
+
+        record.checkedIn =
+
+          record.checkedIn || person.checkedIn === true;
+
+      });
+
+    });
+
+
+
+
+    const people = Array.from(peopleMap.values());
+
+
+
+
+    const totalCount = people.length;
+
+
+
+
+    const checkinCount = people.filter(
+
+      person => person.checkedIn
+
+    ).length;
+
+
+
+
+    const paidPeople = people.filter(
+
+      person => person.paid && person.expected > 0
+
+    );
+
+
+
+
+    const unpaidPeople = people.filter(
+
+      person => !person.paid && person.expected > 0
+
+    );
+
+
+
+
+    const expectedTotal = people.reduce(
+
+      (sum, person) => sum + person.expected,
+
+      0
+
+    );
+
+
+
+
+    const receivedTotal = people.reduce(
+
+      (sum, person) => sum + (
+
+        person.paid ? person.expected : 0
+
+      ),
+
+      0
+
+    );
+
+
+
+
+    const unpaidTotal = expectedTotal - receivedTotal;
+
+
+
+
+    const paidRate = expectedTotal > 0
+
+      ? Math.round(receivedTotal / expectedTotal * 100)
+
+      : 0;
+
+
+
+
+    document.getElementById('wholeTotalCount').textContent =
+
+      totalCount;
+
+
+
+
+    document.getElementById('wholeCheckinCount').textContent =
+
+      checkinCount;
+
+
+
+
+    document.getElementById('wholePaidCount').textContent =
+
+      paidPeople.length;
+
+
+
+
+    document.getElementById('wholeExpectedAmount').textContent =
+
+      money(expectedTotal);
+
+
+
+
+    document.getElementById('wholeReceivedAmount').textContent =
+
+      money(receivedTotal);
+
+
+
+
+    document.getElementById('wholeUnpaidAmount').textContent =
+
+      money(unpaidTotal);
+
+
+
+
+    document.getElementById('wholePaidRate').textContent =
+
+      paidRate + '%';
+
+
+
+
+    list.innerHTML = '';
+
+
+
+
+    if (!unpaidPeople.length) {
+
+      list.innerHTML =
+
+        '<div class="empty">✓ 全場所有球友都已完成收費</div>';
+
+      return;
+
+    }
+
+
+
+
+    unpaidPeople.forEach(function(person) {
+
+      const row = document.createElement('div');
+
+      row.className = 'unpaid-person';
+
+
+
+
+      const name = document.createElement('span');
+
+      name.textContent = person.name;
+
+
+
+
+      const amount = document.createElement('strong');
+
+      amount.textContent =
+
+        money(person.expected);
+
+
+
+
+      row.appendChild(name);
+
+      row.appendChild(amount);
+
+      list.appendChild(row);
+
+    });
+
+  }
+
+
+
+
+  loadData();
+
+</script>
+
 </body>
+
 </html>
