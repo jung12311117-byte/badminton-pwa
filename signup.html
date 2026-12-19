@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏸 揪團報名看板 v4</title>
+<style>
+:root {
+  --bg: #F4F6F8;
+  --card: #FFFFFF;
+  --header: #1F2937;
+  --header-text: #FFFFFF;
+  --text: #111827;
+  --muted: #6B7280;
+  --border: #E5E7EB;
+  --green: #10B981;
+  --green-hover: #059669;
+  --red: #EF4444;
+  --red-hover: #DC2626;
+  --blue-light: #DBEAFE;
+  --blue-text: #1E40AF;
+  --amber: #F59E0B;
+  --amber-bg: #FEF3C7;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08);
+  /* v3 字級 +25% */
+  --fs-base: 18px;
+  --fs-h1: 22px;
+  --fs-card-title: 18px;
+  --fs-counter-big: 32px;
+  --fs-btn: 18px;
+  --fs-list: 16px;
+  --fs-small: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  padding: 0;
+  font-size: var(--fs-base);
+  -webkit-font-smoothing: antialiased;
+}
+.container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 14px;
+  padding-bottom: 60px;
+}
+
+/* ── Header ── */
+.header {
+  background: var(--header);
+  color: var(--header-text);
+  padding: 16px 18px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.header h1 {
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: 0.5px;
+}
+.settings-btn {
+  background: rgba(255,255,255,0.1);
+  color: white;
+  border: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 18px;
+  transition: 0.15s;
+}
+.settings-btn:hover { background: rgba(255,255,255,0.22); }
+
+/* ── Cards ── */
+.card {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-size: var(--fs-card-title);
+  font-weight: 600;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── 2-per-row Grid ── */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+/* ── 場地資訊（場地 + 各時段人數） ── */
+.session-card {
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 14px;
+}
+.session-card .s-label {
+  font-size: var(--fs-card-title);
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.session-card .s-time {
+  font-size: var(--fs-small);
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.session-card .v-section-label {
+  font-size: var(--fs-small);
+  color: var(--muted);
+  font-weight: 600;
+  margin-top: 12px;
+  margin-bottom: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.v-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.v-item {
+  background: white;
+  border-radius: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.v-item .v-label {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.v-item .v-val {
+  font-size: var(--fs-small);
+  color: var(--text);
+  font-weight: 500;
+  word-break: break-word;
+  line-height: 1.4;
+}
+.v-item .v-val.empty {
+  color: var(--muted);
+  font-style: italic;
+  font-weight: 400;
+}
+@media (max-width: 420px) {
+  .v-info-grid { grid-template-columns: 1fr; }
+}
+.block-row {
+  margin-bottom: 10px;
+}
+.block-row:last-child { margin-bottom: 0; }
+.block-row .b-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.block-row .b-time {
+  font-size: var(--fs-small);
+  color: var(--text);
+  font-weight: 600;
+}
+.block-row .b-num {
+  font-size: var(--fs-small);
+  color: var(--muted);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.block-row .b-num.full { color: var(--amber); }
+.block-row .b-bar {
+  height: 8px;
+  background: white;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.block-row .b-bar-fill {
+  height: 100%;
+  background: var(--green);
+  transition: width 0.2s;
+}
+.block-row .b-bar-fill.full { background: var(--amber); }
+
+/* ── 報名清單（唯讀） ── */
+.roster-card {
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.roster-card .r-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.roster-card .r-title {
+  font-size: var(--fs-card-title);
+  font-weight: 700;
+}
+.roster-card .r-meta {
+  font-size: var(--fs-small);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.roster-list {
+  background: white;
+  border-radius: 10px;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+}
+.roster-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: var(--fs-list);
+  border-bottom: 1px solid var(--border);
+}
+.roster-row:last-child { border-bottom: 0; }
+.roster-row .rr-name {
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.roster-row .rr-range {
+  font-size: var(--fs-small);
+  color: var(--muted);
+  text-align: right;
+  line-height: 1.35;
+}
+
+/* ── 報名清單：依報名時段著色（方案C）──
+   全場（跨所有時段）= 黃金；其餘依時段序取 灰→棕→橙→綠→藍→紫，超過則循環 */
+.rr-name-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.rr-bar {
+  width: 4px;
+  height: 22px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  background: var(--seg-bar);
+}
+.rr-badge {
+  font-size: var(--fs-small);
+  line-height: 1;
+  padding: 4px 9px;
+  border-radius: 20px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--seg-fg);
+  background: var(--seg-bg);
+}
+.rr-badge.is-full { font-weight: 600; }
+
+.roster-row[data-seg="full"]   { --seg-bar:#D9A441; --seg-bg:#FDF3D8; --seg-fg:#8A6314; }
+.roster-row[data-seg="0"]      { --seg-bar:#9AA0A6; --seg-bg:#EEF0F2; --seg-fg:#5F6368; }
+.roster-row[data-seg="1"]      { --seg-bar:#8D6748; --seg-bg:#F3EAE2; --seg-fg:#6B4A2F; }
+.roster-row[data-seg="2"]      { --seg-bar:#E08A2E; --seg-bg:#FDF0DC; --seg-fg:#96570F; }
+.roster-row[data-seg="3"]      { --seg-bar:#3F9E57; --seg-bg:#E4F3E8; --seg-fg:#2A6B3B; }
+.roster-row[data-seg="4"]      { --seg-bar:#3B82D6; --seg-bg:#E3EEFB; --seg-fg:#20558F; }
+.roster-row[data-seg="5"]      { --seg-bar:#8659C7; --seg-bg:#EEE6F9; --seg-fg:#5E3C97; }
+
+.roster-empty {
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  padding: 10px 0;
+  font-style: italic;
+}
+
+/* ── 時間選擇 ── */
+.tb-session {
+  margin-bottom: 18px;
+}
+.tb-session:last-child { margin-bottom: 0; }
+.tb-session-head {
+  font-size: var(--fs-card-title);
+  font-weight: 700;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tb-session-head .tb-meta {
+  font-size: var(--fs-small);
+  color: var(--muted);
+  font-weight: 400;
+}
+.tb-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.tb-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+}
+.tb-card.is-full {
+  background: #FFFBEB;
+  border-color: var(--amber);
+}
+.tb-card .tb-time {
+  font-size: var(--fs-base);
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.tb-card .tb-hours {
+  font-size: var(--fs-small);
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.tb-card .tb-people {
+  font-size: var(--fs-small);
+  color: var(--blue-text);
+  font-weight: 600;
+}
+.tb-card .tb-people.full { color: var(--amber); }
+.tb-people-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+.tb-chip {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 3px 8px;
+  font-size: var(--fs-small);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+/* 純顯示、不提供刪除（避免誤按）；移除一律走「取消」按鈕 */
+.tb-chip.plain { cursor: default; user-select: none; }
+
+/* ── 報名 / 取消（時間卡內） ── */
+.tb-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.tb-btn {
+  padding: 12px 8px;
+  border-radius: 10px;
+  border: 0;
+  color: white;
+  font-size: var(--fs-btn);
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.15s;
+  font-family: inherit;
+  letter-spacing: 2px;
+}
+.tb-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.tb-btn:active { transform: scale(0.97); }
+.tb-btn.add { background: var(--green); }
+.tb-btn.add:hover { background: var(--green-hover); }
+.tb-btn.sub { background: var(--red); }
+.tb-btn.sub:hover { background: var(--red-hover); }
+.tb-btn:disabled {
+  background: var(--border);
+  color: var(--muted);
+  opacity: 1;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
+
+/* ── 報名整場按鈕（時間區間卡片上方） ── */
+.tb-full-session {
+  margin: 8px 0 12px;
+}
+.tb-btn-full {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: 0;
+  color: white;
+  font-size: var(--fs-btn);
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--green) 0%, var(--blue-text) 100%);
+  letter-spacing: 1.5px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  transition: 0.15s;
+  font-family: inherit;
+}
+.tb-btn-full:hover { transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 6px 14px rgba(0,0,0,0.12); }
+.tb-btn-full:active { transform: scale(0.98); }
+.tb-btn-full:disabled {
+  background: var(--border);
+  color: var(--muted);
+  opacity: 1;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  filter: none;
+}
+
+/* ── Footer ── */
+.footer {
+  background: var(--amber-bg);
+  border-left: 4px solid var(--amber);
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: var(--fs-base);
+  color: #92400E;
+  margin-bottom: 14px;
+}
+
+/* ── Modal ── */
+.modal-bg {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 100;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 16px;
+  overflow-y: auto;
+}
+.modal-bg.active { display: flex; }
+.modal {
+  background: white;
+  border-radius: 14px;
+  padding: 22px;
+  max-width: 560px;
+  width: 100%;
+  margin: 20px auto;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+}
+.modal h2 {
+  font-size: 20px;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+.modal .field { margin-bottom: 14px; }
+.modal label {
+  display: block;
+  font-size: var(--fs-small);
+  color: var(--muted);
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+.modal input, .modal select, .modal textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: var(--fs-base);
+  font-family: inherit;
+  background: white;
+}
+.modal input:focus, .modal select:focus, .modal textarea:focus {
+  outline: none;
+  border-color: var(--header);
+}
+.modal .hint {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+  position: sticky;
+  bottom: 0;
+  background: white;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.modal-actions .btn-secondary {
+  flex: 1;
+  padding: 12px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 500;
+  font-family: inherit;
+  font-size: var(--fs-base);
+}
+.modal-actions .btn-primary {
+  flex: 1;
+  padding: 12px;
+  background: var(--header);
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  font-family: inherit;
+  font-size: var(--fs-base);
+}
+
+/* ── 自製輸入彈窗（取代原生 prompt/confirm/alert）──
+   iOS Safari 在 iframe 內呼叫原生 prompt() 會把來源網域塞進標題，畫面很難看。
+   自製 HTML 彈窗不經過作業系統，所有系統呈現一致。 */
+.modal-bg.prompt-layer { align-items: center; }
+.prompt-box {
+  background: white;
+  border-radius: 16px;
+  padding: 22px;
+  max-width: 420px;
+  width: 100%;
+  margin: auto;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+}
+.prompt-box h2 {
+  font-size: 18px;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.prompt-box .p-sub {
+  font-size: var(--fs-small);
+  color: var(--muted);
+  margin-bottom: 14px;
+  line-height: 1.45;
+}
+.prompt-box input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: var(--fs-base);
+  background: white;
+}
+.prompt-box input:focus {
+  outline: none;
+  border-color: var(--header);
+}
+.prompt-box .p-roster {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: var(--fs-small);
+  color: var(--text);
+  line-height: 1.6;
+  margin-bottom: 14px;
+  word-break: break-all;
+}
+.prompt-box .p-roster b {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 12px;
+  display: block;
+  margin-bottom: 3px;
+}
+.prompt-box .modal-actions { margin-top: 16px; }
+.session-editor {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+}
+.session-editor h3 {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.session-editor .del-session {
+  background: var(--red);
+  color: white;
+  border: 0;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: var(--fs-small);
+  cursor: pointer;
+  font-weight: 500;
+}
+.tb-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.tb-row input { flex: 1; padding: 6px 10px; font-size: var(--fs-small); }
+.tb-row .del-tb {
+  background: var(--red);
+  color: white;
+  border: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.btn-add-session, .btn-add-tb {
+  background: var(--blue-light);
+  color: var(--blue-text);
+  border: 0;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  font-family: inherit;
+}
+.btn-add-session {
+  width: 100%;
+  padding: 12px;
+  font-size: var(--fs-base);
+  margin-bottom: 14px;
+}
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--header);
+  color: white;
+  padding: 12px 18px;
+  border-radius: 26px;
+  font-size: var(--fs-base);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.25s;
+  z-index: 200;
+  white-space: nowrap;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ── Animation ── */
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 520px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .tb-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>🏸 <span id="cfgTitleShow">揪團報名看板</span></h1>
+    <button class="settings-btn" onclick="openSettings()" title="設定">⚙️</button>
+  </div>
+
+  <!-- 場地資訊 -->
+  <div class="card">
+    <div class="card-title">📍 場地資訊</div>
+    <div class="grid-2" id="countersGrid"></div>
+  </div>
+
+  <!-- 報名清單 -->
+  <div class="card">
+    <div class="card-title">📋 報名清單</div>
+    <div class="grid-2" id="rostersGrid"></div>
+  </div>
+
+  <!-- 時間選擇（報名／取消 按鈕在此） -->
+  <div class="card">
+    <div class="card-title">🕐 時間選擇</div>
+    <div id="timeBlocksArea"></div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer" id="warningShow">⚠ 先找主揪報到+繳錢
+付款方式現金Line Pay轉帳
+取消請在前一天中午12點前告知主揪
+共同遵守球場的使用規範</div>
+
+  <div style="text-align:center; font-size:13px; color:var(--muted); padding:8px;">
+    🏸 揪團報名看板 v4.5 ·  按「報名」試試看
+  </div>
+
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-bg" id="settingsModal">
+  <div class="modal">
+    <h2>⚙️ 設定</h2>
+
+    <div class="field">
+      <label>標題</label>
+      <input type="text" id="cfgTitle" value="揪團打羽球開團囉" oninput="liveSync(this)">
+    </div>
+
+    <div class="field">
+      <label>底部提醒（可輸入多行）</label>
+      <textarea id="cfgWarning" rows="4" style="resize:vertical; white-space:pre-wrap; font-family:inherit;">先找主揪報到+繳錢
+付款方式現金Line Pay轉帳
+取消請在前一天中午12點前告知主揪
+共同遵守球場的使用規範</textarea>
+      <div class="hint">一行一條，會原樣顯示在頁面底部</div>
+    </div>
+
+    <label style="margin-bottom:8px; display:block">場次管理</label>
+    <button class="btn-add-session" onclick="addSession()">＋ 新增場次</button>
+    <div id="sessionsEditor"></div>
+
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeSettings()">取消</button>
+      <button class="btn-primary" onclick="saveSettings()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 自製輸入彈窗（取代原生 prompt/confirm/alert，避免 iOS 顯示網域） -->
+<div class="modal-bg prompt-layer" id="promptModal">
+  <div class="prompt-box">
+    <h2 id="pmTitle">請輸入</h2>
+    <div class="p-sub" id="pmSub"></div>
+    <div class="p-roster" id="pmRoster" style="display:none"></div>
+    <input type="text" id="pmInput" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closePrompt(null)">取消</button>
+      <button class="btn-primary" id="pmOk" onclick="closePrompt(document.getElementById('pmInput').value)">確定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 自製確認框（取代原生 confirm） -->
+<div class="modal-bg prompt-layer" id="confirmModal">
+  <div class="prompt-box">
+    <h2 id="cmTitle">請確認</h2>
+    <div class="p-sub" id="cmSub"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeConfirm(false)">取消</button>
+      <button class="btn-primary" onclick="closeConfirm(true)">確定</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+<script>
+// ── 預設資料 ──
+// v4：time_blocks[].attendees 是報名的唯一來源；rosters 已廢棄（僅為相容舊資料而保留欄位）
+const defaultState = {
+  title: '揪團打羽球開團囉',
+  warning: '先找主揪報到+繳錢\n付款方式現金Line Pay轉帳\n取消請在前一天中午12點前告知主揪\n共同遵守球場的使用規範',
+  sessions: [
+    {
+      id: 'A', label: '', time_start: '', time_end: '',
+      courts: 1, capacity_per_court: 7, waitlist_per_court: 0,
+      address: '', fee: '', shuttle: '', host: '',
+      rosters: [],
+      time_blocks: []
+    }
+  ]
+};
+
+const state = JSON.parse(JSON.stringify(defaultState));
+
+// ── 舊資料遷移 ──
+// v3 的報名資料存在 rosters（分面主名單/候補名單），v4 改用 time_blocks[].attendees。
+// 為了不讓已報名的球友名字消失，這裡把舊 rosters 的名字移植到時段。
+// 舊 rosters 沒有時間粒度（只知道「報名了整場」），因此種到「全部」時段，
+// 讓合併後的顯示結果自然塌縮成 18:00–22:00，符合球友心智。
+// 冪等：若時段已有 attendees 就直接跳過。
+function migrateState(old) {
+  if (!old || !Array.isArray(old.sessions) || !old.sessions.length) {
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+  const s = JSON.parse(JSON.stringify(old));
+  s.sessions.forEach(sess => {
+    const legacy = [];
+    (sess.rosters || []).forEach(r => {
+      (r.main || []).forEach(n => { if (n && legacy.indexOf(n) < 0) legacy.push(n); });
+      (r.waitlist || []).forEach(n => { if (n && legacy.indexOf(n) < 0) legacy.push(n); });
+    });
+    sess.rosters = [];
+
+    if (!Array.isArray(sess.time_blocks)) sess.time_blocks = [];
+    const alreadyMigrated = sess.time_blocks.some(b => (b.attendees || []).length > 0);
+    if (legacy.length === 0 || alreadyMigrated) return;
+
+    // 連一個時段都沒設定時，補一個涵蓋整場的預設時段，避免名字無處安放
+    if (sess.time_blocks.length === 0) {
+      sess.time_blocks.push({
+        id: (sess.id || 'A') + '-1',
+        start: sess.time_start,
+        end: sess.time_end,
+        hours: computeHours(sess.time_start, sess.time_end),
+        attendees: []
+      });
+    }
+    sess.time_blocks.forEach(b => {
+      if (!Array.isArray(b.attendees)) b.attendees = [];
+      legacy.forEach(n => { if (b.attendees.indexOf(n) < 0) b.attendees.push(n); });
+    });
+  });
+  return s;
+}
+
+// ── Apps Script 模式偵測 ──
+// 在 Apps Script Web App 中，google.script.run 可用；本地預覽時則否
+const APPS_SCRIPT_MODE = (typeof google !== 'undefined' && google.script && google.script.run);
+
+function persistState() {
+  if (!APPS_SCRIPT_MODE) return;
+  try {
+    google.script.run.withSuccessHandler(()=>{}).withFailureHandler(err => {
+      console.error('saveState 失敗', err);
+    }).saveState(state);
+  } catch (e) {
+    console.error('saveState 呼叫失敗', e);
+  }
+}
+
+function loadStateFromBackend(cb) {
+  if (!APPS_SCRIPT_MODE) { cb && cb(); return; }
+  google.script.run
+    .withSuccessHandler(s => {
+      if (s && s.sessions) {
+        Object.keys(state).forEach(k => delete state[k]);
+        // 再遷移一次：伺服器端可能已遷移過，這裡是防禦性冗餘（冪等）
+        Object.assign(state, migrateState(s));
+      }
+      cb && cb();
+    })
+    .withFailureHandler(err => {
+      console.error('getState 失敗', err);
+      cb && cb();
+    })
+    .getState();
+}
+
+// ── Helpers ──
+function genId() {
+  const used = new Set(state.sessions.map(s => s.id));
+  for (let c = 'A'.charCodeAt(0); c <= 'Z'.charCodeAt(0); c++) {
+    const ch = String.fromCharCode(c);
+    if (!used.has(ch)) return ch;
+  }
+  return 'X' + Date.now().toString().slice(-4);
+}
+function pad(n) { return String(n).padStart(2, '0'); }
+function newBlockId(sid) {
+  const s = state.sessions.find(s => s.id === sid);
+  if (!s) return 'X-1';
+  return sid + '-' + ((s.time_blocks?.length || 0) + 1);
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1400);
+}
+
+// ── 自製輸入/確認彈窗（取代原生 prompt / confirm / alert）──
+// iOS Safari 從 iframe 呼叫原生 prompt() 會在標題塞入來源網域（如
+// n-nn3...-script.googleusercontent.com），畫面非常突兀。
+// 改用自製 HTML 彈窗後所有系統呈現一致，且樣式可控。
+// 用法：await askName({ title, sub, roster, okText })
+let _pmResolve = null;
+let _cmResolve = null;
+
+function askName(opts) {
+  const o = opts || {};
+  document.getElementById('pmTitle').textContent = o.title || '請輸入暱稱';
+  document.getElementById('pmSub').textContent = o.sub || '';
+  document.getElementById('pmSub').style.display = o.sub ? '' : 'none';
+  document.getElementById('pmOk').textContent = o.okText || '確定';
+
+  const ro = document.getElementById('pmRoster');
+  if (o.roster && o.roster.length) {
+    ro.style.display = '';
+    ro.innerHTML = `<b>目前名單</b>${escapeHtml(o.roster.join('、'))}`;
+  } else {
+    ro.style.display = 'none';
+    ro.innerHTML = '';
+  }
+
+  const inp = document.getElementById('pmInput');
+  inp.value = '';
+  document.getElementById('promptModal').classList.add('active');
+
+  return new Promise(resolve => {
+    _pmResolve = resolve;
+    // 讓鍵盤自動彈出（iOS 需在同一使用者手勢內 focus）
+    setTimeout(() => { try { inp.focus(); } catch (e) {} }, 60);
+    inp.onkeydown = e => {
+      if (e.key === 'Enter') { e.preventDefault(); closePrompt(inp.value); }
+    };
+  });
+}
+
+function closePrompt(val) {
+  document.getElementById('promptModal').classList.remove('active');
+  const r = _pmResolve;
+  _pmResolve = null;
+  if (r) r(val);
+}
+
+function askConfirm(opts) {
+  const o = opts || {};
+  document.getElementById('cmTitle').textContent = o.title || '請確認';
+  document.getElementById('cmSub').textContent = o.sub || '';
+  document.getElementById('confirmModal').classList.add('active');
+  return new Promise(resolve => { _cmResolve = resolve; });
+}
+
+function closeConfirm(val) {
+  document.getElementById('confirmModal').classList.remove('active');
+  const r = _cmResolve;
+  _cmResolve = null;
+  if (r) r(val);
+}
+
+// 點背景 = 取消
+document.addEventListener('DOMContentLoaded', () => {
+  const pm = document.getElementById('promptModal');
+  const cm = document.getElementById('confirmModal');
+  pm.addEventListener('click', e => { if (e.target === pm) closePrompt(null); });
+  cm.addEventListener('click', e => { if (e.target === cm) closeConfirm(false); });
+});
+
+// ── 渲染 ──
+// ⚠ 這裡刻意「不」呼叫 persistState()。
+// 報名/取消已改走伺服器端原子函式（LockService 保護），
+// 若每次 render 都整份覆寫 Config!B2，會把別人的報名打回原形。
+// 只有「修改設定」才透過 saveSettings() → persistState() 寫回。
+function render() {
+  document.getElementById('cfgTitleShow').textContent = state.title;
+  document.getElementById('warningShow').innerHTML = '⚠ ' + escapeHtml(state.warning || '').replace(/\n/g, '<br>');
+
+  renderCounters();
+  renderRosters();
+  renderTimeBlocks();
+}
+
+// ── 時間區間合併 ──
+// 把一個人報名的多個時段合併成最少段數的區間字串。
+// 判定採用「精確相鄰」：下一段 start <= 目前 end 就合併。
+// 時間格式為零填充 HH:MM，所以字串比較等同數值比較。
+//   18:00-20:00 + 20:00-22:00  → 18:00–22:00
+//   18:00-20:00 + 21:00-22:00  → 18:00–20:00、21:00–22:00（有間隔不合併）
+function mergeRanges(blocks) {
+  if (!blocks || !blocks.length) return '';
+  const sorted = blocks.slice().sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+  const merged = [];
+  sorted.forEach(b => {
+    const last = merged[merged.length - 1];
+    if (last && b.start <= last.end) {
+      if (b.end > last.end) last.end = b.end;
+    } else {
+      merged.push({ start: b.start, end: b.end });
+    }
+  });
+  return merged.map(r => `${r.start}–${r.end}`).join('、');
+}
+
+// ── 反向索引：從 time_blocks 彙整出「人 → 其報名的時段」 ──
+// 報名清單的唯一資料來源。
+// 排序：1. 時間（依該員最早報名的時段 start）2. 名稱（同時間以中文排序）
+// seg：視覺分組碼。'full' = 報了全部時段；數字 = 只報單一時段，取該時段序。
+function collectByName(sess) {
+  const blocks = sess.time_blocks || [];
+  const map = new Map();
+  blocks.forEach(b => {
+    (b.attendees || []).forEach(n => {
+      if (!n) return;
+      if (!map.has(n)) map.set(n, []);
+      map.get(n).push({ id: b.id, start: b.start, end: b.end });
+    });
+  });
+
+  const total = blocks.length;
+  const list = Array.from(map, ([name, bks]) => {
+    // 每人取「最早開始」的時段作為時間排序鍵；時間格式為零填充 HH:MM，字串比較即數值比較
+    const firstStart = bks.reduce((min, b) => (b.start < min ? b.start : min), bks[0].start);
+    // 報名數 == 時段總數 → 視為「全場」；否則取該員第一個報到的時段序
+    const firstIdx = blocks.findIndex(b => bks.some(x => x.id === b.id));
+    const seg = (total > 0 && bks.length >= total) ? 'full' : String(firstIdx);
+    return { name, range: mergeRanges(bks), _t: firstStart, seg };
+  });
+
+  // 先時間後名稱；同時間內，全場者排最前（比較有意義：先看打全程的人）
+  list.sort((a, b) => {
+    if (a._t !== b._t) return a._t < b._t ? -1 : 1;
+    if (a.seg === 'full' !== (b.seg === 'full')) return a.seg === 'full' ? -1 : 1;
+    return a.name.localeCompare(b.name, 'zh-Hant');
+  });
+  return list;
+}
+
+// ── 場地資訊 ──
+// 顯示該場次的地址、費用、用球、主揪（皆在設定面板填寫）；下方附各時段人數統計
+// 解析場次日期（label 取 M/D、time_end 取 HH:MM，跨年修正）；解析不到回傳 null
+function sessionEventTime(s, now) {
+  const dateMatch = String(s.label || '').match(/^\s*(\d{1,2})\/(\d{1,2})/);
+  if (!dateMatch) return null;
+
+  const month = Number(dateMatch[1]);
+  const day = Number(dateMatch[2]);
+  const timeMatch = String(s.time_end || '').match(/^(\d{1,2}):(\d{2})$/);
+  if (!timeMatch) return null;
+
+  let year = now.getFullYear();
+  let eventDate = new Date(year, month - 1, day);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = (eventDate - today) / 86400000;
+
+  if (diffDays < -180) year++;
+  else if (diffDays > 180) year--;
+
+  eventDate = new Date(year, month - 1, day,
+    Number(timeMatch[1]), Number(timeMatch[2]), 0);
+
+  return eventDate.getTime();
+}
+
+// 過濾已結束場次，並依日期從新到舊排序（最新場次在上）；無日期場次排最後
+function getActiveSessions() {
+  const now = new Date();
+
+  const active = (state.sessions || []).filter(s => {
+    const t = sessionEventTime(s, now);
+    return t === null || t > now.getTime();
+  });
+
+  active.sort((a, b) => {
+    const ta = sessionEventTime(a, now);
+    const tb = sessionEventTime(b, now);
+    if (ta === null && tb === null) return 0;
+    if (ta === null) return 1;
+    if (tb === null) return -1;
+    return tb - ta;
+  });
+
+  return active;
+}
+
+function renderCounters() {
+  const grid = document.getElementById('countersGrid');
+  grid.innerHTML = '';
+  const activeSessions = getActiveSessions();
+  if (!activeSessions.length) { grid.innerHTML = '<div class="roster-empty">目前沒有尚未結束的活動</div>'; return; }
+  activeSessions.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'session-card';
+    const cap = Math.max(1, parseInt(s.capacity_per_court) || 8);
+    const labelText = s.label || '未命名';
+
+    // 場地四欄（地址 / 費用 / 用球 / 主揪）；缺值顯示「未填」避免破洞
+    const info = [
+      { icon: '📍', label: '地址', val: s.address },
+      { icon: '💰', label: '費用', val: s.fee },
+      { icon: '🏸', label: '用球', val: s.shuttle },
+      { icon: '👤', label: '主揪', val: s.host },
+    ];
+    const infoHtml = info.map(i => {
+      const txt = (i.val || '').trim();
+      const cls = txt ? '' : 'empty';
+      const shown = txt || '尚未填寫';
+      return `
+        <div class="v-item">
+          <span class="v-label">${i.icon} ${i.label}</span>
+          <span class="v-val ${cls}">${escapeHtml(shown)}</span>
+        </div>`;
+    }).join('');
+
+    // 各時段人數條
+    let blocksHtml = '';
+    if (s.time_blocks.length) {
+      blocksHtml = s.time_blocks.map(b => {
+        const n = (b.attendees || []).length;
+        const pct = Math.min(100, (n / cap) * 100);
+        const full = n >= cap;
+        return `
+          <div class="block-row">
+            <div class="b-head">
+              <span class="b-time">${b.start} – ${b.end}</span>
+              <span class="b-num ${full ? 'full' : ''}">${n}/${cap} 人</span>
+            </div>
+            <div class="b-bar"><div class="b-bar-fill ${full ? 'full' : ''}" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join('');
+      const total = s.time_blocks.reduce((sum, b) => sum + (b.attendees || []).length, 0);
+      const unique = new Set();
+      s.time_blocks.forEach(b => (b.attendees || []).forEach(n => n && unique.add(n)));
+      blocksHtml += `<div class="v-section-label">本場 ${s.time_blocks.length} 個時段，共 ${unique.size} 人報名</div>`;
+    }
+
+    card.innerHTML = `
+      <div class="s-label">${escapeHtml(labelText)}</div>
+      <div class="s-time">${s.time_start} – ${s.time_end}（${s.courts} 面場地）</div>
+      <div class="v-info-grid">${infoHtml}</div>
+      ${blocksHtml}
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ── 報名清單（唯讀，供查看）──
+// 每列依「報名時段」著色：全場=黃金，其餘依時段序 灰→棕→橙→綠→藍→紫
+function renderRosters() {
+  const grid = document.getElementById('rostersGrid');
+  grid.innerHTML = '';
+  const activeSessions = getActiveSessions();
+  if (!activeSessions.length) { grid.innerHTML = '<div class="roster-empty">目前沒有尚未結束的活動</div>'; return; }
+  activeSessions.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'roster-card';
+    const people = collectByName(s);
+    const body = people.length
+      ? `<div class="roster-list">` + people.map(p => {
+          // 徽章一律顯示實際報名時段；報滿全部時段者額外加上「全場」標記
+          const isFull = p.seg === 'full';
+          const badgeTxt = isFull ? `${p.range} 全場` : p.range;
+          return `
+          <div class="roster-row" data-seg="${p.seg}">
+            <span class="rr-name-wrap">
+              <span class="rr-bar"></span>
+              <span class="rr-name">${escapeHtml(p.name)}</span>
+            </span>
+            <span class="rr-badge ${isFull ? 'is-full' : ''}">${escapeHtml(badgeTxt)}</span>
+          </div>`;
+        }).join('') + `</div>`
+      : '<div class="roster-empty">尚無人報名</div>';
+    card.innerHTML = `
+      <div class="r-header">
+        <div class="r-title">${escapeHtml(s.label || '')}</div>
+        <div class="r-meta">${people.length} 人</div>
+      </div>
+      ${body}
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ── 時間選擇（含報名整場／單時段報名／取消 按鈕） ──
+function renderTimeBlocks() {
+  const area = document.getElementById('timeBlocksArea');
+  area.innerHTML = '';
+  const activeSessions = getActiveSessions();
+  if (!activeSessions.length) { area.innerHTML = '<div class="roster-empty">目前沒有尚未結束的活動</div>'; return; }
+  activeSessions.forEach(s => {
+    const totalHours = computeHours(s.time_start, s.time_end);
+    const cap = Math.max(1, parseInt(s.capacity_per_court) || 8);
+    const wrap = document.createElement('div');
+    wrap.className = 'tb-session';
+    let blocksHtml = '';
+
+    // 「報名整場」按鈕：當所有時段都額滿時禁用（有人佔滿所有段就不讓整場包）
+    const hasBlocks = (s.time_blocks || []).length > 0;
+    const allFull = hasBlocks && s.time_blocks.every(b => (b.attendees || []).length >= cap);
+    const fullSessionHtml = hasBlocks ? `
+      <div class="tb-full-session">
+        <button class="tb-btn-full" onclick="signupFullSession('${s.id}')" ${allFull ? 'disabled' : ''}>
+          🏸 報名整場 ${s.time_start}–${s.time_end}
+        </button>
+      </div>` : '';
+
+    if (!hasBlocks) {
+      blocksHtml = '<div class="roster-empty">此場次尚未設定時段，請到 ⚙️ 設定新增</div>';
+    } else {
+      blocksHtml = '<div class="tb-grid">';
+      s.time_blocks.forEach(b => {
+        const names = b.attendees || [];
+        const full = names.length >= cap;
+        // 名稱純顯示，不帶 × 刪除鈕（避免誤按）；一律用下方「報名」／「取消」按鈕
+        const chips = names.length
+          ? '<div class="tb-people-list">' + names.map(n =>
+              `<span class="tb-chip plain">${escapeHtml(n)}</span>`
+            ).join('') + '</div>'
+          : '';
+        blocksHtml += `
+          <div class="tb-card ${full ? 'is-full' : ''}">
+            <div class="tb-time">${b.start} – ${b.end}</div>
+            <div class="tb-hours">${b.hours} 小時 · 全場共 ${totalHours} 小時</div>
+            <div class="tb-people ${full ? 'full' : ''}">${names.length} / ${cap} 人${full ? ' · 已額滿' : ''}</div>
+            ${chips}
+            <div class="tb-actions">
+              <button class="tb-btn add" onclick="signupBlock('${s.id}','${b.id}')" ${full ? 'disabled' : ''}>報名</button>
+              <button class="tb-btn sub" onclick="cancelBlock('${s.id}','${b.id}')" ${names.length ? '' : 'disabled'}>取消</button>
+            </div>
+          </div>
+        `;
+      });
+      blocksHtml += '</div>';
+    }
+    wrap.innerHTML = `
+      <div class="tb-session-head">
+        ${escapeHtml(s.label || '')}
+        <span class="tb-meta">${s.time_start} – ${s.time_end}（共 ${totalHours} 小時 · 每時段 ${cap} 人）</span>
+      </div>
+      ${fullSessionHtml}
+      ${blocksHtml}
+    `;
+    area.appendChild(wrap);
+  });
+}
+function computeHours(a, b) {
+  const [ah, am] = a.split(':').map(Number);
+  const [bh, bm] = b.split(':').map(Number);
+  return (bh + bm/60) - (ah + am/60);
+}
+// ── 報名 / 取消 ──
+function findBlock(sid, bid) {
+  const s = state.sessions.find(x => x.id === sid);
+  if (!s) return null;
+  const b = (s.time_blocks || []).find(x => x.id === bid);
+  if (!b) return null;
+  if (!Array.isArray(b.attendees)) b.attendees = [];
+  return { s, b };
+}
+
+// 把伺服器回傳的最新 state 合併回本地並重繪
+function applyServerState(s) {
+  if (s && s.sessions) {
+    Object.keys(state).forEach(k => delete state[k]);
+    Object.assign(state, s);
+  }
+  render();
+}
+
+// 報名：輸入暱稱 → 加入該時段
+async function signupBlock(sid, bid) {
+  const hit = findBlock(sid, bid);
+  if (!hit) return;
+  const cap = Math.max(1, parseInt(hit.s.capacity_per_court) || 8);
+  if (hit.b.attendees.length >= cap) { showToast('此時段已額滿'); return; }
+
+  const name = await askName({
+    title: `報名 ${hit.b.start}–${hit.b.end}`,
+    sub: '請輸入您的暱稱',
+    okText: '確定報名',
+  });
+  if (name === null) return;                 // 使用者按取消
+  const n = name.trim();
+  if (!n) { showToast('請輸入暱稱'); return; }
+  if (hit.b.attendees.indexOf(n) >= 0) { showToast(`${n} 已在這個時段`); return; }
+
+  // 雲端模式：交給伺服器做原子操作，避免兩人同時報名互相覆蓋
+  if (APPS_SCRIPT_MODE) {
+    google.script.run
+      .withSuccessHandler(res => {
+        if (res && res.ok) {
+          applyServerState(res.state);
+          showToast(`✓ ${n} 已報名 ${hit.b.start}–${hit.b.end}`);
+        } else {
+          applyServerState(res && res.state);
+          showToast((res && res.error) || '報名失敗');
+        }
+      })
+      .withFailureHandler(err => { console.error(err); showToast('報名失敗，請再試一次'); })
+      .addBlockAttendee(sid, bid, n);
+    return;
+  }
+
+  // 獨立預覽模式：純前端
+  hit.b.attendees.push(n);
+  showToast(`✓ ${n} 已報名 ${hit.b.start}–${hit.b.end}`);
+  render();
+}
+
+// 報名整場：把暱稱加入這個場次的所有時段
+async function signupFullSession(sid) {
+  const sess = state.sessions.find(s => s.id === sid);
+  if (!sess) return;
+  const blocks = sess.time_blocks || [];
+  if (!blocks.length) { showToast('此場次沒有設定時段'); return; }
+  const cap = Math.max(1, parseInt(sess.capacity_per_court) || 8);
+
+  // 完全額滿才擋（只有所有時段都滿了才禁按）
+  const allFull = blocks.every(b => (b.attendees || []).length >= cap);
+  if (allFull) { showToast('全部時段已額滿，無法報名整場'); return; }
+
+  const name = await askName({
+    title: '報名整場',
+    sub: `${sess.label || ''} ${sess.time_start}–${sess.time_end}　請輸入您的暱稱`,
+    okText: '確定報名',
+  });
+  if (name === null) return;                 // 使用者按取消
+  const n = name.trim();
+  if (!n) { showToast('請輸入暱稱'); return; }
+
+  if (APPS_SCRIPT_MODE) {
+    google.script.run
+      .withSuccessHandler(res => {
+        if (res && res.ok) {
+          applyServerState(res.state);
+          showToast(`✓ ${n} 已報名整場 ${sess.time_start}–${sess.time_end}`);
+        } else {
+          applyServerState(res && res.state);
+          showToast((res && res.error) || '報名失敗');
+        }
+      })
+      .withFailureHandler(err => { console.error(err); showToast('報名失敗，請再試一次'); })
+      .signupFullSession(sid, n);
+    return;
+  }
+
+  // 獨立預覽模式：跳過額滿或已報的時段
+  let added = 0, skipFull = 0, skipDup = 0;
+  blocks.forEach(b => {
+    if (!b.attendees) b.attendees = [];
+    if (b.attendees.indexOf(n) >= 0) { skipDup++; return; }
+    if (b.attendees.length >= cap) { skipFull++; return; }
+    b.attendees.push(n);
+    added++;
+  });
+  if (added === 0) {
+    if (skipFull > 0) showToast('全部時段已額滿');
+    else if (skipDup > 0) showToast(`${n} 已在全部時段`);
+  } else {
+    let extra = '';
+    if (skipFull > 0 || skipDup > 0) {
+      extra = `（跳過${skipFull ? '額滿 ' + skipFull : ''}${skipFull && skipDup ? '、' : ''}${skipDup ? '已報 ' + skipDup : ''}段）`;
+    }
+    showToast(`✓ ${n} 已報名整場${extra ? ' ' + extra : ''}`);
+  }
+  render();
+}
+
+// 取消：輸入暱稱 → 從該時段移除「該本人」
+async function cancelBlock(sid, bid) {
+  const hit = findBlock(sid, bid);
+  if (!hit) return;
+  if (!hit.b.attendees.length) { showToast('這個時段沒有人報名'); return; }
+
+  const who = await askName({
+    title: `取消 ${hit.b.start}–${hit.b.end}`,
+    sub: '請輸入要取消的暱稱',
+    roster: hit.b.attendees,
+    okText: '確定取消',
+  });
+  if (who === null) return;                 // 使用者按取消
+  const n = who.trim();
+  if (!n) { showToast('請輸入暱稱'); return; }
+
+  if (hit.b.attendees.indexOf(n) < 0) {
+    showToast(`${n} 不在這個時段`);
+    return;
+  }
+
+  if (APPS_SCRIPT_MODE) {
+    google.script.run
+      .withSuccessHandler(res => {
+        if (res && res.ok) {
+          applyServerState(res.state);
+          showToast(`已取消 ${n}`);
+        } else {
+          applyServerState(res && res.state);
+          showToast((res && res.error) || '取消失敗');
+        }
+      })
+      .withFailureHandler(err => { console.error(err); showToast('取消失敗，請再試一次'); })
+      .removeBlockAttendee(sid, bid, n);
+    return;
+  }
+
+  hit.b.attendees.splice(hit.b.attendees.indexOf(n), 1);
+  showToast(`已取消 ${n}`);
+  render();
+}
+
+// 內部：直接以名字移除（不做 prompt）
+function cancelByName(sid, bid, name) {
+  const hit = findBlock(sid, bid);
+  if (!hit) return;
+  const i = hit.b.attendees.indexOf(name);
+  if (i < 0) return;
+
+  if (APPS_SCRIPT_MODE) {
+    google.script.run
+      .withSuccessHandler(res => {
+        if (res && res.ok) {
+          applyServerState(res.state);
+          showToast(`已移除 ${name}`);
+        } else {
+          applyServerState(res && res.state);
+          showToast((res && res.error) || '移除失敗');
+        }
+      })
+      .withFailureHandler(err => { console.error(err); showToast('移除失敗，請再試一次'); })
+      .removeBlockAttendee(sid, bid, name);
+    return;
+  }
+
+  hit.b.attendees.splice(i, 1);
+  showToast(`已移除 ${name}`);
+  render();
+}
+
+// ── 設定面板 ──
+function openSettings() {
+  document.getElementById('cfgTitle').value = state.title;
+  document.getElementById('cfgWarning').value = state.warning;
+  renderSessionEditor();
+  document.getElementById('settingsModal').classList.add('active');
+}
+function closeSettings() {
+  document.getElementById('settingsModal').classList.remove('active');
+}
+
+function renderSessionEditor() {
+  const ed = document.getElementById('sessionsEditor');
+  ed.innerHTML = '';
+  // 場次列表依日期由新到舊排序（最新場次在上，不用往下拉）；無法解析日期的排最後
+  // 排序邏輯與 getActiveSessions() 一致；用副本排序，不更動 state.sessions 原始儲存順序
+  const now = new Date();
+  const orderedSessions = (state.sessions || []).slice().sort((a, b) => {
+    const ta = sessionEventTime(a, now);
+    const tb = sessionEventTime(b, now);
+    if (ta === null && tb === null) return 0;
+    if (ta === null) return 1;
+    if (tb === null) return -1;
+    return tb - ta;
+  });
+  orderedSessions.forEach((s) => {
+    const div = document.createElement('div');
+    div.className = 'session-editor';
+    let tbHtml = '';
+    s.time_blocks.forEach((b, bi) => {
+      tbHtml += `
+        <div class="tb-row">
+          <input type="text" value="${b.start} – ${b.end}" data-sid="${s.id}" data-bi="${bi}" data-field="time" oninput="liveSync(this)">
+          <button class="del-tb" onclick="delTb('${s.id}',${bi})">×</button>
+        </div>
+      `;
+    });
+    div.innerHTML = `
+      <h3>${escapeHtml(s.label || '場地名稱')} <button class="del-session" onclick="delSession('${s.id}')">刪除場次</button></h3>
+      <div class="field">
+        <label>場地名稱</label>
+        <input type="text" value="${escapeAttr(s.label)}" data-sid="${s.id}" data-field="label" placeholder="場地名稱" oninput="liveSync(this)">
+      </div>
+      <div class="field">
+        <label>起訖時間</label>
+        <div style="display:flex; gap:6px; align-items:center">
+          <input type="text" value="${escapeAttr(s.time_start)}" data-sid="${s.id}" data-field="time_start" style="width:50%" placeholder="00:00" oninput="liveSync(this)">
+          <span>–</span>
+          <input type="text" value="${escapeAttr(s.time_end)}" data-sid="${s.id}" data-field="time_end" style="width:50%" placeholder="00:00" oninput="liveSync(this)">
+        </div>
+      </div>
+      <div class="field">
+        <label>📍 地址</label>
+        <input type="text" value="${escapeAttr(s.address)}" data-sid="${s.id}" data-field="address" oninput="liveSync(this)">
+      </div>
+      <div class="field">
+        <label>💰 費用</label>
+        <input type="text" value="${escapeAttr(s.fee)}" data-sid="${s.id}" data-field="fee" placeholder="每人XXX元/小時" oninput="liveSync(this)">
+      </div>
+      <div class="field">
+        <label>🏸 用球</label>
+        <input type="text" value="${escapeAttr(s.shuttle)}" data-sid="${s.id}" data-field="shuttle" oninput="liveSync(this)">
+      </div>
+      <div class="field">
+        <label>👤 主揪</label>
+        <input type="text" value="${escapeAttr(s.host)}" data-sid="${s.id}" data-field="host" placeholder="開團的人" oninput="liveSync(this)">
+      </div>
+      <div class="field">
+        <label>★ 每時段名額上限</label>
+        <div style="display:flex; gap:6px">
+          <input type="number" min="1" max="99" value="${s.capacity_per_court}" data-sid="${s.id}" data-field="capacity_per_court" placeholder="名額" style="flex:1" oninput="liveSync(this)">
+          <input type="number" min="1" max="9" value="${s.courts}" data-sid="${s.id}" data-field="courts" placeholder="面數" style="flex:1" oninput="liveSync(this)">
+        </div>
+        <div class="hint">左邊「名額」＝每個時段可報名的人數（滿了就顯示已額滿）。右邊「面數」只是顯示資訊，不影響額滿計算。</div>
+      </div>
+      <div class="field">
+        <label>時段區間</label>
+        ${tbHtml}
+        <button class="btn-add-tb" onclick="addTb('${s.id}')" style="margin-top:6px">＋ 加時段</button>
+      </div>
+    `;
+    ed.appendChild(div);
+  });
+}
+
+function addSession() {
+  const id = genId();
+  const newS = {
+    id,
+    label: '場地名稱',
+    time_start: '',
+    time_end: '',
+    courts: 1,
+    capacity_per_court: 7,
+    waitlist_per_court: 0,
+    address: '',
+    fee: '',
+    shuttle: '',
+    host: '',
+    rosters: [],
+    time_blocks: []
+  };
+  state.sessions.push(newS);
+  renderSessionEditor();
+}
+async function delSession(id) {
+  const yes = await askConfirm({
+    title: '確定刪除這個場次？',
+    sub: '此場次的所有報名資料都會消失。',
+  });
+  if (!yes) return;
+  state.sessions = state.sessions.filter(s => s.id !== id);
+  renderSessionEditor();
+}
+function addTb(sid) {
+  const s = state.sessions.find(s => s.id === sid);
+  const start = s.time_blocks.length ? s.time_blocks[s.time_blocks.length - 1].end : s.time_start;
+  const end = s.time_end;
+  const hours = computeHours(start, end);
+  if (hours <= 0) { showToast('已無可加時段'); return; }
+  s.time_blocks.push({
+    id: newBlockId(sid),
+    start, end, hours,
+    attendees: []
+  });
+  renderSessionEditor();
+}
+function delTb(sid, bi) {
+  state.sessions.find(s => s.id === sid).time_blocks.splice(bi, 1);
+  renderSessionEditor();
+}
+
+// ── 即時同步：每個 input 的 oninput 都會把值寫進 state ──
+// 好處：addTb()、render()、伺服器呼叫都能馬上讀到最新值，不必先按「儲存」
+function liveSync(inp) {
+  // 頂層欄位（標題/提醒）以 id 識別
+  if (inp.id === 'cfgTitle')   { state.title   = inp.value; return; }
+  if (inp.id === 'cfgWarning') { state.warning = inp.value; return; }
+
+  const sid = inp.dataset.sid;
+  const field = inp.dataset.field;
+  if (!sid || !field) return;
+  const s = state.sessions.find(x => x.id === sid);
+  if (!s) return;
+
+  const v = inp.value;
+
+  if (field === 'time') {
+    // 時段區間輸入：格式「14:00 – 17:00」；只接受完整的 HH:MM 才寫入
+    const bi = parseInt(inp.dataset.bi);
+    const block = s.time_blocks && s.time_blocks[bi];
+    if (!block) return;
+    const parts = v.split(/[–—]/).map(p => p.trim());
+    if (parts.length !== 2) return;
+    if (!/^\d{1,2}:\d{2}$/.test(parts[0]) || !/^\d{1,2}:\d{2}$/.test(parts[1])) return;
+    block.start = parts[0];
+    block.end = parts[1];
+    block.hours = computeHours(parts[0], parts[1]);
+  } else if (field === 'courts') {
+    s.courts = Math.max(1, Math.min(9, parseInt(v) || 1));
+  } else if (field === 'capacity_per_court') {
+    s.capacity_per_court = Math.max(1, parseInt(v) || 8);
+  } else if (field === 'waitlist_per_court') {
+    s.waitlist_per_court = Math.max(0, parseInt(v) || 2);
+  } else if (field === 'time_start' || field === 'time_end') {
+    // 起訖時間：只接受 HH:MM 才寫入，避免打字打到一半把 state 弄壞
+    if (/^\d{1,2}:\d{2}$/.test(v.trim())) s[field] = v.trim();
+  } else {
+    // 純文字欄位（label / address / fee / shuttle / host）
+    s[field] = v;
+  }
+}
+
+function saveSettings() {
+  // 各欄位已由 liveSync 即時同步；這裡只保險補抓頂層欄位 + 同步到雲端
+  state.title   = document.getElementById('cfgTitle').value   || '揪團報名看板';
+  state.warning = document.getElementById('cfgWarning').value || '';
+  closeSettings();
+  showToast('✓ 已同步');
+  render();
+  // 只有「修改設定」才整份寫回雲端
+  persistState();
+}
+
+// ── Util ──
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeAttr(s) { return escapeHtml(s); }
+
+// ── 啟動 ──
+if (APPS_SCRIPT_MODE) {
+  // Apps Script 模式：先從雲端拉資料，再 render
+  loadStateFromBackend(() => render());
+} else {
+  // 獨立預覽模式：直接用預設資料
+  render();
+}
+</script>
+</body>
+</html>
