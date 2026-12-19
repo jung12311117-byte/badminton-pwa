@@ -41,7 +41,7 @@ const LINKS = {
  * 2) 核心：呼叫後端
  *    callBackend(action, params) -> Promise(result)
  *    - action：要呼叫的 Apps Script 函數名稱（ex: 'getState'）
- *    - params：傳給該函數的單一參數（沒有就省略）
+ *    - params：傳給該函數的參數陣列（沒有就傳空陣列 []）
  *    成功 resolve 後端回傳的資料；失敗 reject 一個 Error。
  * =================================================================== */
 async function callBackend(action, params) {
@@ -53,8 +53,8 @@ async function callBackend(action, params) {
     throw new Error('尚未設定後端網址（app.js 裡的 API_URL）。');
   }
 
-  const payload = { action: action };
-  if (typeof params !== 'undefined') payload.params = params;
+  const payload = { fn: action };
+  if (params && params.length > 0) payload.args = params;
 
   let resp;
   try {
@@ -130,9 +130,9 @@ function buildGoogleScriptRun() {
           const args = Array.prototype.slice.call(arguments);
           const success = target._success;
           const failure = target._failure;
-          // Apps Script 的函數多數只接一個參數；取第一個
-          const param = args.length ? args[0] : undefined;
-          callBackend(action, param)
+          // 傳所有參數（多參數函數需要）
+          const allArgs = args.length > 0 ? args : [];
+          callBackend(action, allArgs)
             .then(function (result) {
               if (typeof success === 'function') success(result);
             })
