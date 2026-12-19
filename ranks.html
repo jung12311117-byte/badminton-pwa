@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>🏸 打球紀錄</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2E7D32">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="羽球">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <style>
+    :root { --green:#2E7D32; --green-dk:#1B5E20; --bg:#F1F5F2; }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; background:var(--bg); color:#1d2b20;
+      font-family:"Microsoft JhengHei","微軟正黑體",system-ui,-apple-system,sans-serif;
+      padding-bottom:env(safe-area-inset-bottom);
+    }
+    header {
+      background:linear-gradient(160deg,var(--green),var(--green-dk));
+      color:#fff; padding:22px 20px 26px; text-align:center;
+    }
+    header h1 { margin:0; font-size:22px; font-weight:700; letter-spacing:1px; }
+    header p { margin:6px 0 0; font-size:13px; opacity:.9; }
+    .wrap { max-width:680px; margin:0 auto; padding:18px; }
+    .toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+    .count { font-size:13px; color:#6b7a6e; }
+    .refresh {
+      border:none; background:var(--green); color:#fff; font-size:14px; font-weight:700;
+      font-family:inherit; padding:9px 16px; border-radius:10px; cursor:pointer;
+      box-shadow:0 2px 8px rgba(0,0,0,.08); transition:transform .12s, opacity .12s;
+    }
+    .refresh:active { transform:scale(.96); }
+    .refresh:disabled { opacity:.6; cursor:default; }
+    .state { text-align:center; color:#6b7a6e; font-size:15px; padding:40px 0; }
+    .state .err { color:#b3261e; font-weight:700; margin-bottom:14px; }
+    .list { display:flex; flex-direction:column; gap:10px; }
+    .row {
+      background:#fff; border-radius:14px; padding:14px 16px;
+      box-shadow:0 2px 8px rgba(0,0,0,.06);
+      display:flex; align-items:center; gap:12px;
+    }
+    .rank-badge {
+      flex:0 0 auto; min-width:44px; text-align:center; color:#fff; font-weight:700;
+      font-size:14px; padding:6px 10px; border-radius:10px; letter-spacing:1px;
+      box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);
+    }
+    .name { flex:1 1 auto; font-size:16px; font-weight:700; word-break:break-word; }
+    .stat { flex:0 0 auto; font-size:13px; color:#6b7a6e; white-space:nowrap; }
+    .stat b { color:#1d2b20; font-size:15px; }
+    .back { display:block; text-align:center; margin:22px 0 8px; color:var(--green); font-size:14px; text-decoration:none; font-weight:700; }
+    .back:active { opacity:.7; }
+    footer { text-align:center; color:#9aa79c; font-size:11px; padding:10px 0 24px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🏸 羽球</h1>
+    <p>打球紀錄・球友分級</p>
+  </header>
+  <main class="wrap">
+    <div class="toolbar">
+      <span class="count" id="count"></span>
+      <button class="refresh" id="refresh" type="button">🔄 重新整理</button>
+    </div>
+    <div id="content">
+      <div class="state">載入中…</div>
+    </div>
+    <a class="back" href="player.html">← 回球友首頁</a>
+  </main>
+  <footer>羽球管理 PWA</footer>
+
+  <script>
+    (function () {
+      var API_URL = "https://badminton-api.jung12311117.workers.dev/";
+      var contentEl = document.getElementById("content");
+      var countEl = document.getElementById("count");
+      var refreshBtn = document.getElementById("refresh");
+
+      // rank key -> { order, label, color }
+      var RANKS = {
+        gold:     { order: 0, label: "金", color: "#FFD700" },
+        silver:   { order: 1, label: "銀", color: "#C0C0C0" },
+        wood:     { order: 2, label: "木", color: "#8B4513" },
+        stranger: { order: 3, label: "陌生", color: "#9E9E9E" }
+      };
+      // accept Chinese labels or English keys as the rank value
+      var RANK_ALIASES = {
+        "金": "gold", "gold": "gold",
+        "銀": "silver", "银": "silver", "silver": "silver",
+        "木": "wood", "wood": "wood",
+        "陌生": "stranger", "stranger": "stranger"
+      };
+
+      function normalizeRank(raw) {
+        if (raw == null) return "stranger";
+        var key = String(raw).trim().toLowerCase();
+        if (RANK_ALIASES[key]) return RANK_ALIASES[key];
+        // try original (non-lowercased) for Chinese
+        var orig = String(raw).trim();
+        if (RANK_ALIASES[orig]) return RANK_ALIASES[orig];
+        return "stranger";
+      }
+
+      // friendly labels for count-like numeric fields
+      var COUNT_LABELS = {
+        sessions: "場次", session: "場次", attendance: "出席", attend: "出席",
+        count: "次數", games: "場次", game: "場次", visits: "到場",
+        "場次": "場次", "出席": "出席", "到場": "到場", "次數": "次數",
+        "報名": "報名", "紀錄": "紀錄"
+      };
+      var COUNT_KEY_RE = /(session|attend|count|game|visit|rate|場|次|出席|報名|紀錄)/i;
+
+      function extractStats(player) {
+        var stats = [];
+        Object.keys(player).forEach(function (k) {
+          if (k === "name" || k === "rank") return;
+          var v = player[k];
+          if (typeof v === "number" && isFinite(v) && COUNT_KEY_RE.test(k)) {
+            var label = COUNT_LABELS[k.toLowerCase()] || COUNT_LABELS[k] || k;
+            stats.push({ label: label, value: v });
+          }
+        });
+        return stats;
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      function render(players) {
+        players.sort(function (a, b) {
+          var oa = RANKS[a._rank].order, ob = RANKS[b._rank].order;
+          if (oa !== ob) return oa - ob;
+          return String(a._name).localeCompare(String(b._name), "zh-Hant");
+        });
+
+        if (!players.length) {
+          contentEl.innerHTML = '<div class="state">目前尚無球友分級資料。</div>';
+          countEl.textContent = "";
+          return;
+        }
+
+        var html = '<div class="list">';
+        players.forEach(function (p) {
+          var r = RANKS[p._rank];
+          var statsHtml = p._stats.map(function (s) {
+            return '<span class="stat">' + escapeHtml(s.label) + ' <b>' + s.value + '</b></span>';
+          }).join("");
+          html +=
+            '<div class="row">' +
+              '<span class="rank-badge" style="background:' + r.color + '">' + r.label + '</span>' +
+              '<span class="name">' + escapeHtml(p._name) + '</span>' +
+              statsHtml +
+            '</div>';
+        });
+        html += '</div>';
+        contentEl.innerHTML = html;
+        countEl.textContent = "共 " + players.length + " 位球友";
+      }
+
+      function showError(msg) {
+        contentEl.innerHTML =
+          '<div class="state">' +
+            '<div class="err">載入失敗：' + escapeHtml(msg) + '</div>' +
+            '<button class="refresh" id="retry" type="button">🔄 再試一次</button>' +
+          '</div>';
+        var retry = document.getElementById("retry");
+        if (retry) retry.addEventListener("click", load);
+      }
+
+      function load() {
+        contentEl.innerHTML = '<div class="state">載入中…</div>';
+        countEl.textContent = "";
+        refreshBtn.disabled = true;
+
+        fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ fn: "getPlayerRanks" })
+        })
+          .then(function (resp) {
+            if (!resp.ok) throw new Error("HTTP " + resp.status);
+            return resp.json();
+          })
+          .then(function (data) {
+            var players = null;
+            if (data && data.result && Array.isArray(data.result.players)) {
+              players = data.result.players;
+            } else if (data && Array.isArray(data.players)) {
+              players = data.players;
+            } else if (data && data.result && Array.isArray(data.result)) {
+              players = data.result;
+            } else if (Array.isArray(data)) {
+              players = data;
+            }
+            if (!players) throw new Error("回應格式無法辨識");
+
+            var normalized = players.map(function (p) {
+              var name = p.name != null ? p.name
+                : (p["姓名"] != null ? p["姓名"]
+                : (p.displayName != null ? p.displayName : "（未命名）"));
+              var rank = p.rank != null ? p.rank : (p["分級"] != null ? p["分級"] : p.level);
+              return {
+                _name: name,
+                _rank: normalizeRank(rank),
+                _stats: extractStats(p)
+              };
+            });
+            render(normalized);
+          })
+          .catch(function (err) {
+            showError(err && err.message ? err.message : "網路錯誤");
+          })
+          .finally(function () {
+            refreshBtn.disabled = false;
+          });
+      }
+
+      refreshBtn.addEventListener("click", load);
+      load();
+    })();
+  </script>
+</body>
+</html>
