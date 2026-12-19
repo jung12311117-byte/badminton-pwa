@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>🏸 打球紀錄</title>
+  <title>🏸 村長羽球團</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2E7D32">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="羽球">
+  <meta name="apple-mobile-web-app-title" content="村長羽球團">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <style>
-    :root { --green:#2E7D32; --green-dk:#1B5E20; --bg:#EAF0EA; }
+    :root { --green:#2E7D32; --green-dk:#1B5E20; --bg:#F1F5F2; }
     * { box-sizing:border-box; }
     body {
       margin:0; background:var(--bg); color:#212121;
@@ -20,7 +20,7 @@
       padding-bottom:env(safe-area-inset-bottom);
     }
     header {
-      background:var(--green);
+      background:linear-gradient(135deg,var(--green),var(--green-dk));
       color:#fff; padding:22px 20px 26px; text-align:center;
     }
     header h1 { margin:0; font-size:22px; font-weight:700; letter-spacing:1px; }
@@ -58,7 +58,7 @@
 </head>
 <body>
   <header>
-    <h1>🏸 羽球</h1>
+    <h1>🏸 村長羽球團</h1>
     <p>打球紀錄・球友分級</p>
   </header>
   <main class="wrap">
@@ -105,26 +105,16 @@
         return "stranger";
       }
 
-      // friendly labels for count-like numeric fields
-      var COUNT_LABELS = {
-        sessions: "場次", session: "場次", attendance: "出席", attend: "出席",
-        count: "次數", games: "場次", game: "場次", visits: "到場",
-        "場次": "場次", "出席": "出席", "到場": "到場", "次數": "次數",
-        "報名": "報名", "紀錄": "紀錄"
-      };
-      var COUNT_KEY_RE = /(session|attend|count|game|visit|rate|場|次|出席|報名|紀錄)/i;
+      function toNumber(v) {
+        var n = Number(v);
+        return isFinite(n) ? n : 0;
+      }
 
-      function extractStats(player) {
-        var stats = [];
-        Object.keys(player).forEach(function (k) {
-          if (k === "name" || k === "rank") return;
-          var v = player[k];
-          if (typeof v === "number" && isFinite(v) && COUNT_KEY_RE.test(k)) {
-            var label = COUNT_LABELS[k.toLowerCase()] || COUNT_LABELS[k] || k;
-            stats.push({ label: label, value: v });
-          }
-        });
-        return stats;
+      // attendanceRate arrives as a 0-1 fraction; render as an integer percentage.
+      function formatRate(v) {
+        var n = Number(v);
+        if (!isFinite(n)) return "0%";
+        return Math.round(n * 100) + "%";
       }
 
       function escapeHtml(s) {
@@ -134,10 +124,11 @@
       }
 
       function render(players) {
+        // sort by rank (gold -> silver -> wood -> stranger), then attended desc
         players.sort(function (a, b) {
           var oa = RANKS[a._rank].order, ob = RANKS[b._rank].order;
           if (oa !== ob) return oa - ob;
-          return String(a._name).localeCompare(String(b._name), "zh-Hant");
+          return b._attended - a._attended;
         });
 
         if (!players.length) {
@@ -149,9 +140,9 @@
         var html = '<div class="list">';
         players.forEach(function (p) {
           var r = RANKS[p._rank];
-          var statsHtml = p._stats.map(function (s) {
-            return '<span class="stat">' + escapeHtml(s.label) + ' <b>' + s.value + '</b></span>';
-          }).join("");
+          var statsHtml =
+            '<span class="stat">出席 <b>' + p._attended + '</b></span>' +
+            '<span class="stat">出席率 <b>' + p._rate + '</b></span>';
           html +=
             '<div class="row">' +
               '<span class="rank-badge" style="background:' + r.color + '">' + r.label + '</span>' +
@@ -209,7 +200,8 @@
               return {
                 _name: name,
                 _rank: normalizeRank(rank),
-                _stats: extractStats(p)
+                _attended: toNumber(p.attended),
+                _rate: formatRate(p.attendanceRate)
               };
             });
             render(normalized);
