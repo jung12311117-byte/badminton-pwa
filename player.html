@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>🏸 羽球</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2E7D32">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="羽球">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <style>
+    :root { --green:#2E7D32; --green-dk:#1B5E20; --bg:#F1F5F2; }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; background:var(--bg); color:#1d2b20;
+      font-family:"Microsoft JhengHei","微軟正黑體",system-ui,-apple-system,sans-serif;
+      padding-bottom:env(safe-area-inset-bottom);
+    }
+    header {
+      background:linear-gradient(160deg,var(--green),var(--green-dk));
+      color:#fff; padding:22px 20px 26px; text-align:center;
+    }
+    header h1 { margin:0; font-size:22px; font-weight:700; letter-spacing:1px; }
+    header p { margin:6px 0 0; font-size:13px; opacity:.9; }
+    .grid {
+      display:grid; grid-template-columns:repeat(2,1fr); gap:14px;
+      padding:18px; max-width:520px; margin:0 auto;
+    }
+    .card {
+      background:#fff; border-radius:16px; padding:20px 16px; text-align:center;
+      text-decoration:none; color:#1d2b20; box-shadow:0 2px 8px rgba(0,0,0,.06);
+      transition:transform .12s, box-shadow .12s; display:flex; flex-direction:column;
+      align-items:center; gap:8px; min-height:118px; justify-content:center;
+    }
+    .card:active { transform:scale(.97); }
+    .card .ico { font-size:30px; line-height:1; }
+    .card .t { font-size:16px; font-weight:700; }
+    .card .d { font-size:12px; color:#6b7a6e; }
+    footer { text-align:center; color:#9aa79c; font-size:11px; padding:10px 0 24px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🏸 羽球</h1>
+    <p>報名・排場・場館・紀錄</p>
+  </header>
+  <main class="grid">
+    <a class="card" href="signup.html">
+      <span class="ico">📋</span>
+      <span class="t">活動報名</span>
+      <span class="d">填寫報名表</span>
+    </a>
+    <a class="card" href="play.html">
+      <span class="ico">📅</span>
+      <span class="t">自主排場</span>
+      <span class="d">自行排場</span>
+    </a>
+    <a class="card" href="store.html">
+      <span class="ico">🏟️</span>
+      <span class="t">羽球館查找</span>
+      <span class="d">場館地圖</span>
+    </a>
+    <a class="card" href="ranks.html">
+      <span class="ico">🏅</span>
+      <span class="t">打球紀錄</span>
+      <span class="d">球友分級</span>
+    </a>
+  </main>
+  <footer>羽球管理 PWA</footer>
+</body>
+</html>
