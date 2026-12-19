@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f3f5f7;
+      color: #25313d;
+      font-family: Arial, "Noto Sans TC", sans-serif;
+    }
+
+    header {
+      background: #183b56;
+      color: white;
+      padding: 20px 16px;
+    }
+
+    header h1 { margin: 0; font-size: 22px; }
+
+    header p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: #d5e3ed;
+    }
+
+    main {
+      max-width: 680px;
+      margin: auto;
+      padding: 16px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar h2 { font-size: 18px; margin: 0; }
+
+    button { cursor: pointer; font-family: inherit; }
+
+    .refresh-btn, .back-btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 13px;
+      background: #e1eaf0;
+      color: #183b56;
+      font-weight: 700;
+    }
+
+    .back-btn { margin-bottom: 14px; }
+
+    .summary {
+      font-size: 13px;
+      color: #697783;
+      margin-bottom: 12px;
+    }
+
+    .district-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .district-button {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      min-height: 54px;
+      padding: 12px 14px;
+      border: 1px solid #dce5e9;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #183b56;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: left;
+      box-shadow: 0 2px 7px #00000008;
+    }
+
+    .district-button:active,
+    .district-button:hover {
+      background: #eaf4ef;
+      border-color: #83c7a8;
+    }
+
+    .district-count {
+      color: #697783;
+      font-size: 12px;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    /* 搜尋與排序 */
+    .venue-tools {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .venue-search, .venue-sort {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid #d5dde2;
+      border-radius: 8px;
+      background: white;
+      color: #25313d;
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .venue-search:focus, .venue-sort:focus {
+      outline: 2px solid #83c7a8;
+      border-color: #83c7a8;
+    }
+
+    .venue-result-count {
+      color: #697783;
+      font-size: 13px;
+      margin: 0 0 12px;
+    }
+
+    .venue-card {
+      background: white;
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 7px #0000000a;
+      cursor: pointer;
+    }
+
+    .venue-card h3 {
+      font-size: 16px;
+      margin: 0 0 7px;
+      color: #183b56;
+    }
+
+    .venue-card p {
+      margin: 4px 0;
+      color: #697783;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* 比較選取 */
+    .venue-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .venue-card-title {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .compare-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      color: #345d4d;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .compare-check input {
+      width: 17px;
+      height: 17px;
+      accent-color: #23845b;
+      cursor: pointer;
+    }
+
+    .compare-bar {
+      position: sticky;
+      bottom: 10px;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      margin: 14px 0;
+      background: #ffffff;
+      border: 1px solid #dce5e9;
+      border-radius: 12px;
+      box-shadow: 0 3px 14px #00000018;
+    }
+
+    .compare-bar-info {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #53616c;
+    }
+
+    .compare-bar-info strong {
+      color: #183b56;
+      font-size: 16px;
+    }
+
+    .compare-actions {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .compare-primary, .compare-secondary {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .compare-primary {
+      background: #183b56;
+      color: white;
+    }
+
+    .compare-primary:disabled {
+      background: #b8c2c9;
+      cursor: not-allowed;
+    }
+
+    .compare-secondary {
+      background: #edf1f3;
+      color: #53616c;
+    }
+
+    /* 詳細頁 */
+    .detail-card {
+      background: white;
+      border-radius: 12px;
+      padding: 17px;
+      box-shadow: 0 2px 8px #0000000c;
+    }
+
+    .detail-card h2 {
+      margin: 0 0 15px;
+      font-size: 21px;
+      color: #183b56;
+    }
+
+    .detail-row {
+      display: flex;
+      padding: 11px 0;
+      border-bottom: 1px solid #edf0f2;
+      font-size: 14px;
+      line-height: 1.5;
+      gap: 10px;
+    }
+
+    .detail-row:last-child { border-bottom: 0; }
+
+    .detail-label {
+      flex: 0 0 90px;
+      color: #7a8791;
+    }
+
+    .detail-value {
+      flex: 1;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    
+/* 比較頁 */
+.compare-intro {
+  color: #697783;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 14px;
+}
+
+.compare-table-wrap {
+  width: 100%;
+  max-height: 70vh;
+  overflow: auto;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #0000000c;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+}
+
+.compare-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  min-width: 520px;
+  table-layout: fixed;
+  font-size: 13px;
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 12px 10px;
+  border-right: 1px solid #edf0f2;
+  border-bottom: 1px solid #edf0f2;
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* 固定最上方球館名稱列 */
+.compare-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #eaf1f4;
+  color: #183b56;
+  font-weight: 700;
+}
+
+/* 固定左側比較項目欄 */
+.compare-table th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 100px;
+  background: #f5f7f8;
+  color: #53616c;
+}
+
+/* 左上角交叉欄位，提高層級 */
+.compare-table thead th:first-child {
+  top: 0;
+  left: 0;
+  z-index: 4;
+  background: #dce8ed;
+}
+
+/* 表格最後一列 */
+.compare-table tbody tr:last-child td,
+.compare-table tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+.compare-venue-name {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: 700;
+  color: #183b56;
+}
+
+.remove-compare-btn {
+  border: 0;
+  border-radius: 6px;
+  padding: 5px 8px;
+  background: #fcebea;
+  color: #a33b35;
+  font-size: 11px;
+}
+
+.compare-scroll-hint {
+  color: #7a8791;
+  font-size: 12px;
+  margin: 10px 2px;
+}
+
+
+    .empty-message, .loading {
+      text-align: center;
+      padding: 35px 10px;
+      color: #7a8791;
+      font-size: 14px;
+    }
+
+    .error {
+      color: #b42318;
+      background: #fff0ee;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 420px) {
+
+      .compare-bar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .compare-actions { width: 100%; }
+
+      .compare-actions button {
+        flex: 1;
+      }
+    }
+
+    @media (min-width: 600px) {
+
+      .venue-tools { flex-direction: row; }
+
+      .venue-search { flex: 1; }
+
+      .venue-sort { width: 220px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>台中羽球館查找</h1>
+  <p>依行政區快速查找羽球場地</p>
+</header>
+
+<main>
+
+  <!-- 首頁 -->
+  <section id="home">
+    <div class="toolbar">
+      <h2>選擇行政區</h2>
+      <button class="refresh-btn" onclick="loadData()">↻ 更新資料</button>
+    </div>
+
+    <div id="summary" class="summary">資料載入中...</div>
+
+    <div id="districtGrid" class="district-grid">
+      <div class="loading">正在讀取行政區與球館資料...</div>
+    </div>
+  </section>
+
+  <!-- 行政區球館列表 -->
+  <section id="districtPage" class="hidden">
+    <button class="back-btn" onclick="showHome()">← 返回行政區</button>
+
+    <div class="toolbar">
+      <h2 id="districtTitle"></h2>
+    </div>
+
+    <div class="venue-tools">
+      <input
+        id="venueSearch"
+        class="venue-search"
+        type="search"
+        placeholder="搜尋球館名稱..."
+        autocomplete="off"
+        oninput="renderVenueList()"
+      >
+
+      <select
+        id="venueSort"
+        class="venue-sort"
+        onchange="renderVenueList()"
+      >
+        <option value="name">依球館名稱排序</option>
+        <option value="rating">Google 評價由高到低</option>
+      </select>
+    </div>
+
+    <div id="venueResultCount" class="venue-result-count"></div>
+
+    <div id="venueList"></div>
+
+    <!-- 比較操作列 -->
+    <div id="compareBar" class="compare-bar hidden">
+      <div class="compare-bar-info">
+        已選擇 <strong id="compareCount">0</strong> / 3 間球館
+        <div>可跨行政區比較</div>
+      </div>
+
+      <div class="compare-actions">
+        <button class="compare-secondary" onclick="clearCompare()">
+          清空
+        </button>
+
+        <button
+          id="openCompareBtn"
+          class="compare-primary"
+          onclick="showComparePage()"
+          disabled
+        >
+          開始比較
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 球館詳細資料 -->
+  <section id="detailPage" class="hidden">
+    <button class="back-btn" onclick="showDistrict()">← 返回球館列表</button>
+    <div id="venueDetail"></div>
+  </section>
+
+  <!-- 球館比較頁 -->
+  <section id="comparePage" class="hidden">
+    <button class="back-btn" onclick="backFromCompare()">← 返回球館列表</button>
+
+    <div class="toolbar">
+      <h2>球館比較</h2>
+    </div>
+
+    <p class="compare-intro">
+      以下列出已選擇球館的資料。手機版可左右滑動查看完整內容。
+    </p>
+
+    <div id="compareTableContainer"></div>
+  </section>
+
+</main>
+
+<script>
+
+/* =====================================
+   基本資料
+===================================== */
+
+const fields = [
+  '區域', '行政區', '球館名稱', '地址', '電話',
+  'google評價', '營業時間', '預約', '停車', '費用',
+  '支付', '空調', '飲水機', '淋浴', '場地數',
+  '地板', '其他'
+];
+
+const districtNames = [
+  '中區', '東區', '南區', '西區', '北區',
+  '西屯區', '南屯區', '北屯區',
+  '豐原區', '東勢區', '大甲區', '清水區',
+  '沙鹿區', '梧棲區', '后里區', '神岡區',
+  '潭子區', '大雅區', '新社區', '石岡區',
+  '外埔區', '大安區', '烏日區', '大肚區',
+  '龍井區', '霧峰區', '太平區', '大里區',
+  '和平區'
+];
+
+let venues = [];
+let currentDistrict = '';
+let currentVenue = null;
+let currentDistrictVenues = [];
+
+// 比較名單：保存球館資料物件
+let compareVenues = [];
+
+const MAX_COMPARE = 3;
+
+
+/* =====================================
+   載入資料
+===================================== */
+
+function loadData() {
+
+  document.getElementById('summary').textContent = '正在讀取球館資料...';
+
+  document.getElementById('districtGrid').innerHTML =
+    '<div class="loading">正在讀取行政區與球館資料...</div>';
+
+  fetch('https://badminton-api.jung12311117.workers.dev/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fn: 'getBadmintonData', args: [], target: 'store' })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    if (!data.ok) throw new Error(data.error || '後端回傳錯誤');
+    venues = (data.result && data.result.venues) || [];
+    renderDistrictList();
+  })
+  .catch(function(error) {
+    document.getElementById('summary').textContent = '';
+    const container = document.getElementById('districtGrid');
+    container.innerHTML = '';
+    const message = document.createElement('div');
+    message.className = 'error';
+    message.textContent = '球館資料讀取失敗：' + (error.message || error);
+    container.appendChild(message);
+  });
+
+}
+
+
+/* =====================================
+   行政區名稱標準化
+===================================== */
+
+function normalizeDistrict(name) {
+
+  let value = String(name || '').trim();
+
+  value = value.replace(/臺/g, '台');
+  value = value.replace(/\s/g, '');
+  value = value.replace(/^台中市/, '');
+  value = value.replace(/^台中縣/, '');
+
+  if (value && !value.endsWith('區')) {
+    value += '區';
+  }
+
+  return value;
+
+}
+
+
+/* =====================================
+   以文字按鈕顯示行政區
+===================================== */
+
+function renderDistrictList() {
+
+  const container = document.getElementById('districtGrid');
+  container.innerHTML = '';
+
+  const visibleDistricts = districtNames.filter(name => name !== '和平區');
+
+  const counts = {};
+  visibleDistricts.forEach(name => counts[name] = 0);
+
+  venues.forEach(venue => {
+
+    const district = normalizeDistrict(venue['行政區']);
+
+    if (Object.prototype.hasOwnProperty.call(counts, district)) {
+      counts[district]++;
+    }
+
+  });
+
+  const total = venues.length;
+
+  document.getElementById('summary').textContent =
+    '目前收錄 ' + total + ' 間球館，點選行政區查看場館資訊';
+
+  visibleDistricts.forEach(district => {
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'district-button';
+    button.setAttribute('aria-label', district + '，' + counts[district] + ' 間球館');
+
+    const name = document.createElement('span');
+    name.textContent = district;
+
+    const count = document.createElement('span');
+    count.className = 'district-count';
+    count.textContent = counts[district] + ' 間球館';
+
+    button.append(name, count);
+
+    button.addEventListener('click', function() {
+      showDistrictList(district);
+    });
+
+    container.appendChild(button);
+
+  });
+
+}
+
+
+/* =====================================
+   取得 Google 評價數值
+===================================== */
+
+function getRatingNumber(value) {
+
+  const text = String(value || '').trim();
+
+  if (!text) return null;
+
+  const match = text.match(/\d+(?:\.\d+)?/);
+
+  if (!match) return null;
+
+  const number = Number(match[0]);
+
+  if (!Number.isFinite(number) || number <= 0) {
+    return null;
+  }
+
+  return number;
+
+}
+
+
+/* =====================================
+   球館比較：辨識是否已選擇
+===================================== */
+
+function isVenueSelected(venue) {
+
+  return compareVenues.some(item => item === venue);
+
+}
+
+
+/* =====================================
+   球館比較：新增或取消
+===================================== */
+
+function toggleCompare(venue, checked) {
+
+  if (checked) {
+
+    if (isVenueSelected(venue)) return;
+
+    if (compareVenues.length >= MAX_COMPARE) {
+
+      alert('最多只能選擇 3 間球館。請先取消其中一間，再加入其他球館。');
+
+      renderVenueList();
+      return;
+
+    }
+
+    compareVenues.push(venue);
+
+  } else {
+
+    compareVenues = compareVenues.filter(item => item !== venue);
+
+  }
+
+  updateCompareBar();
+  renderVenueList();
+
+}
+
+
+function clearCompare() {
+
+  if (compareVenues.length === 0) return;
+
+  compareVenues = [];
+
+  updateCompareBar();
+  renderVenueList();
+
+}
+
+
+/* =====================================
+   更新比較操作列
+===================================== */
+
+function updateCompareBar() {
+
+  const bar = document.getElementById('compareBar');
+  const count = document.getElementById('compareCount');
+  const button = document.getElementById('openCompareBtn');
+
+  count.textContent = compareVenues.length;
+
+  bar.classList.toggle(
+    'hidden',
+    compareVenues.length === 0
+  );
+
+  button.disabled = compareVenues.length < 2;
+
+}
+
+
+/* =====================================
+   行政區球館列表
+===================================== */
+
+function showDistrictList(district) {
+
+  currentDistrict = district;
+
+  currentDistrictVenues = venues.filter(v =>
+    normalizeDistrict(v['行政區']) === normalizeDistrict(district)
+  );
+
+  document.getElementById('home').classList.add('hidden');
+  document.getElementById('districtPage').classList.remove('hidden');
+  document.getElementById('detailPage').classList.add('hidden');
+  document.getElementById('comparePage').classList.add('hidden');
+
+  document.getElementById('venueSearch').value = '';
+  document.getElementById('venueSort').value = 'name';
+
+  document.getElementById('districtTitle').textContent =
+    district + '｜' + currentDistrictVenues.length + ' 間球館';
+
+  renderVenueList();
+  updateCompareBar();
+
+}
+
+
+/* =====================================
+   搜尋與排序球館列表
+===================================== */
+
+function renderVenueList() {
+
+  const searchInput = document.getElementById('venueSearch');
+  const sortSelect = document.getElementById('venueSort');
+
+  const keyword = searchInput.value.trim().toLowerCase();
+  const sortType = sortSelect.value;
+
+  let filteredList = currentDistrictVenues.filter(venue => {
+
+    const name = String(venue['球館名稱'] || '').toLowerCase();
+
+    return name.includes(keyword);
+
+  });
+
+  filteredList = [...filteredList];
+
+  if (sortType === 'rating') {
+
+    filteredList.sort((a, b) => {
+
+      const ratingA = getRatingNumber(a['google評價']);
+      const ratingB = getRatingNumber(b['google評價']);
+
+      if (ratingA === null && ratingB === null) return 0;
+      if (ratingA === null) return 1;
+      if (ratingB === null) return -1;
+
+      return ratingB - ratingA;
+
+    });
+
+  } else {
+
+    filteredList.sort((a, b) => {
+
+      return String(a['球館名稱'] || '').localeCompare(
+        String(b['球館名稱'] || ''),
+        'zh-Hant'
+      );
+
+    });
+
+  }
+
+  document.getElementById('venueResultCount').textContent =
+    '找到 ' + filteredList.length +
+    ' 間球館（此區共 ' + currentDistrictVenues.length + ' 間）';
+
+  const container = document.getElementById('venueList');
+  container.innerHTML = '';
+
+  if (!filteredList.length) {
+
+    const message = document.createElement('div');
+    message.className = 'empty-message';
+
+    message.textContent = keyword
+      ? '找不到符合「' + keyword + '」的球館，請嘗試其他關鍵字。'
+      : '目前尚未收錄這個行政區的球館';
+
+    container.appendChild(message);
+    return;
+
+  }
+
+  filteredList.forEach(venue => {
+
+    const card = document.createElement('div');
+    card.className = 'venue-card';
+
+    const top = document.createElement('div');
+    top.className = 'venue-card-top';
+
+    const titleArea = document.createElement('div');
+    titleArea.className = 'venue-card-title';
+
+    const title = document.createElement('h3');
+    title.textContent = venue['球館名稱'];
+
+    titleArea.appendChild(title);
+
+    // 比較勾選框
+    const label = document.createElement('label');
+    label.className = 'compare-check';
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = isVenueSelected(venue);
+
+    checkbox.addEventListener('click', function(event) {
+      event.stopPropagation();
+    });
+
+    checkbox.addEventListener('change', function(event) {
+
+      event.stopPropagation();
+
+      toggleCompare(venue, checkbox.checked);
+
+    });
+
+    const labelText = document.createElement('span');
+    labelText.textContent = '加入比較';
+
+    label.append(checkbox, labelText);
+
+    top.append(titleArea, label);
+
+    const address = document.createElement('p');
+    address.textContent = '📍 ' + (venue['地址'] || '尚未提供');
+
+    const rating = document.createElement('p');
+    rating.textContent =
+      '⭐ Google 評價：' + (venue['google評價'] || '尚未提供');
+
+    card.append(top, address, rating);
+
+    // 點擊卡片空白處進入詳細資料
+    card.addEventListener('click', function() {
+      showDetail(venue);
+    });
+
+    container.appendChild(card);
+
+  });
+
+  updateCompareBar();
+
+}
+
+
+/* =====================================
+   開啟比較頁
+===================================== */
+
+function showComparePage() {
+
+  if (compareVenues.length < 2) {
+
+    alert('請至少選擇 2 間球館才能進行比較。');
+    return;
+
+  }
+
+  document.getElementById('home').classList.add('hidden');
+  document.getElementById('districtPage').classList.add('hidden');
+  document.getElementById('detailPage').classList.add('hidden');
+  document.getElementById('comparePage').classList.remove('hidden');
+
+  renderCompareTable();
+
+  window.scrollTo(0, 0);
+
+}
+
+
+/* =====================================
+   產生比較表
+===================================== */
+
+function renderCompareTable() {
+
+  const container = document.getElementById('compareTableContainer');
+  container.innerHTML = '';
+
+  if (compareVenues.length < 2) {
+
+    const message = document.createElement('div');
+    message.className = 'empty-message';
+    message.textContent = '請至少選擇 2 間球館才能比較。';
+
+    container.appendChild(message);
+    return;
+
+  }
+
+  const wrap = document.createElement('div');
+  wrap.className = 'compare-table-wrap';
+
+  const table = document.createElement('table');
+  table.className = 'compare-table';
+
+  const thead = document.createElement('thead');
+  const headerRow = document.createElement('tr');
+
+  const firstHeader = document.createElement('th');
+  firstHeader.textContent = '比較項目';
+  headerRow.appendChild(firstHeader);
+
+  compareVenues.forEach((venue, index) => {
+
+    const th = document.createElement('th');
+
+    const name = document.createElement('span');
+    name.className = 'compare-venue-name';
+    name.textContent = venue['球館名稱'];
+
+    const district = document.createElement('div');
+    district.textContent = venue['行政區'] || '';
+
+    const removeButton = document.createElement('button');
+    removeButton.className = 'remove-compare-btn';
+    removeButton.textContent = '移除此館';
+
+    removeButton.addEventListener('click', function() {
+
+      removeCompareVenue(venue);
+
+    });
+
+    th.append(name, district, removeButton);
+    headerRow.appendChild(th);
+
+  });
+
+  thead.appendChild(headerRow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+
+  // 以現有試算表欄位作為比較項目
+  const compareFields = [
+    '地址',
+    '電話',
+    'google評價',
+    '營業時間',
+    '預約',
+    '停車',
+    '費用',
+    '支付',
+    '空調',
+    '飲水機',
+    '淋浴',
+    '場地數',
+    '地板',
+    '其他'
+  ];
+
+  compareFields.forEach(field => {
+
+    const row = document.createElement('tr');
+
+    const heading = document.createElement('th');
+    heading.textContent = field;
+
+    row.appendChild(heading);
+
+    compareVenues.forEach(venue => {
+
+      const cell = document.createElement('td');
+
+      cell.textContent = venue[field] || '尚未提供';
+
+      row.appendChild(cell);
+
+    });
+
+    tbody.appendChild(row);
+
+  });
+
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+
+  container.appendChild(wrap);
+
+  const hint = document.createElement('div');
+  hint.className = 'compare-scroll-hint';
+  hint.textContent = '← 手機版可左右滑動查看所有球館 →';
+
+  container.appendChild(hint);
+
+  const clearButton = document.createElement('button');
+  clearButton.className = 'compare-secondary';
+  clearButton.textContent = '清空比較名單';
+
+  clearButton.addEventListener('click', function() {
+
+    clearCompare();
+    backFromCompare();
+
+  });
+
+  container.appendChild(clearButton);
+
+}
+
+
+/* =====================================
+   比較頁移除單一球館
+===================================== */
+
+function removeCompareVenue(venue) {
+
+  compareVenues = compareVenues.filter(item => item !== venue);
+
+  updateCompareBar();
+
+  if (compareVenues.length < 2) {
+
+    backFromCompare();
+    return;
+
+  }
+
+  renderCompareTable();
+
+}
+
+
+/* =====================================
+   從比較頁返回
+===================================== */
+
+function backFromCompare() {
+
+  document.getElementById('comparePage').classList.add('hidden');
+
+  if (currentDistrict) {
+
+    document.getElementById('districtPage').classList.remove('hidden');
+
+    renderVenueList();
+    updateCompareBar();
+
+  } else {
+
+    showHome();
+
+  }
+
+}
+
+
+/* =====================================
+   球館詳細資料
+===================================== */
+
+function showDetail(venue) {
+
+  currentVenue = venue;
+
+  document.getElementById('districtPage').classList.add('hidden');
+  document.getElementById('detailPage').classList.remove('hidden');
+  document.getElementById('comparePage').classList.add('hidden');
+
+  const container = document.getElementById('venueDetail');
+  container.innerHTML = '';
+
+  const card = document.createElement('div');
+  card.className = 'detail-card';
+
+  const title = document.createElement('h2');
+  title.textContent = venue['球館名稱'];
+
+  card.appendChild(title);
+
+  fields.forEach(field => {
+
+    if (field === '球館名稱') return;
+
+    const row = document.createElement('div');
+    row.className = 'detail-row';
+
+    const label = document.createElement('div');
+    label.className = 'detail-label';
+    label.textContent = field;
+
+    const value = document.createElement('div');
+    value.className = 'detail-value';
+    value.textContent = venue[field] || '尚未提供';
+
+    row.append(label, value);
+    card.appendChild(row);
+
+  });
+
+  container.appendChild(card);
+
+}
+
+
+/* =====================================
+   返回上一層
+===================================== */
+
+function showHome() {
+
+  document.getElementById('home').classList.remove('hidden');
+  document.getElementById('districtPage').classList.add('hidden');
+  document.getElementById('detailPage').classList.add('hidden');
+  document.getElementById('comparePage').classList.add('hidden');
+
+}
+
+
+function showDistrict() {
+
+  document.getElementById('districtPage').classList.remove('hidden');
+  document.getElementById('detailPage').classList.add('hidden');
+
+  renderVenueList();
+  updateCompareBar();
+
+}
+
+
+/* =====================================
+   啟動
+===================================== */
+
+loadData();
+
+</script>
+
+</body>
+</html>
