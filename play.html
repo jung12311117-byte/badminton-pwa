@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #f3f5f7;
+      color: #263238;
+      font-family: Arial, "Noto Sans TC", sans-serif;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: auto;
+    }
+
+    h2 { margin: 0 0 16px; }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px #0000000c;
+    }
+
+    .muted { color: #78909c; font-size: 13px; }
+
+    /* 活動名稱 */
+    .session-banner {
+      background: #e8f5e9;
+      border-left: 5px solid #2e7d32;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .session-banner small {
+      display: block;
+      color: #607d8b;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .session-banner strong {
+      display: block;
+      color: #2e7d32;
+      font-size: 21px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #cfd8dc;
+      border-radius: 8px;
+      font-size: 16px;
+      margin: 8px 0;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 16px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 4px 4px 4px 0;
+      background: #1976d2;
+      color: white;
+    }
+
+    button.secondary { background: #607d8b; }
+    button.rest { background: #ef8c27; }
+    button.start { background: #2e7d32; }
+
+    button:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .court {
+      border: 1px solid #dce3e7;
+      border-radius: 10px;
+      padding: 13px;
+      margin-top: 10px;
+    }
+
+    .court-title {
+      font-weight: bold;
+      font-size: 17px;
+    }
+
+    .players {
+      margin: 10px 0;
+      line-height: 1.9;
+    }
+
+    .status {
+      display: inline-block;
+      border-radius: 20px;
+      padding: 4px 10px;
+      background: #e8f5e9;
+      color: #2e7d32;
+      font-size: 13px;
+    }
+
+    .empty {
+      color: #90a4ae;
+      padding: 12px 0;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+
+<body>
+<div class="container">
+
+  <h2>🏸 球友自主排場</h2>
+
+  <div id="sessionPicker" class="card hidden">
+    <label for="sessionSelect"><strong>選擇活動</strong></label>
+    <select id="sessionSelect" onchange="selectSession()" style="width:100%;padding:12px;margin-top:10px;border:1px solid #cfd8dc;border-radius:8px;font-size:16px;">
+      <option value="">活動載入中...</option>
+    </select>
+    <div id="sessionPickerMessage" class="muted" aria-live="polite"></div>
+  </div>
+
+  <div id="sessionBanner" class="session-banner hidden">
+    <small>目前活動</small>
+    <strong id="sessionName">活動名稱讀取中...</strong>
+  </div>
+
+  <div id="joinCard" class="card hidden">
+    <div><strong>活動 ID：</strong><span id="sessionId">讀取中</span></div>
+    <button id="changeSessionButton" class="secondary hidden" onclick="showSessionPicker()">更換活動</button>
+    <p class="muted">請輸入報名時使用的暱稱</p>
+    <input id="playerName" placeholder="輸入你的暱稱">
+    <button onclick="joinBoard()">進入排場看板</button>
+    <div id="message" class="muted"></div>
+  </div>
+
+  <div id="board" class="hidden">
+
+    <div class="card">
+      <h3>我的狀態</h3>
+      <div id="myStatus">尚未載入</div>
+      <button onclick="changeStatus('排隊中')">加入排隊</button>
+      <button class="rest" onclick="changeStatus('休息中')">暫停休息</button>
+      <button class="secondary" onclick="refreshBoard()">重新整理</button>
+    </div>
+
+    <div class="card">
+      <h3>場地狀態</h3>
+      <div id="courts" class="empty">等待資料載入</div>
+    </div>
+
+    <div class="card">
+      <h3>排隊名單</h3>
+      <div id="waiting" class="empty">等待資料載入</div>
+    </div>
+
+    <div class="card">
+      <h3>休息名單</h3>
+      <div id="resting" class="empty">等待資料載入</div>
+    </div>
+
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  const URL_SESSION_ID = new URLSearchParams(window.location.search).get('session') || '';
+  let SESSION_ID = '';
+  let eligibleSessions = [];
+  let selectedSession = null;
+  console.log('網址活動 ID：', URL_SESSION_ID);
+
+  let currentPlayer = '';
+  let startingMatch = false;
+  let isRefreshing = false;
+  let refreshTimer = null;
+
+  // 取得台灣本地日期，避免使用瀏覽器本機時區。
+  function getTaiwanNowParts() {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Taipei',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(new Date());
+    const values = {};
+    parts.forEach(function(part) {
+      if (part.type !== 'literal') values[part.type] = Number(part.value);
+    });
+    return { year: values.year, month: values.month, day: values.day };
+  }
+
+  function isRealCalendarDate(year, month, day) {
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return date.getUTCFullYear() === year &&
+      date.getUTCMonth() === month - 1 &&
+      date.getUTCDate() === day;
+  }
+
+  function getSessionEndTimestamp(session, taiwanToday) {
+    const label = String(session.label || '');
+    const dateMatch = label.match(/^\s*(\d{1,2})\/(\d{1,2})\(/);
+    const timeMatch = String(session.time_end || '').match(/^(\d{2}):(\d{2})$/);
+    if (!dateMatch || !timeMatch) return null;
+
+    const month = Number(dateMatch[1]);
+    const day = Number(dateMatch[2]);
+    const hour = Number(timeMatch[1]);
+    const minute = Number(timeMatch[2]);
+    if (month < 1 || month > 12 || hour > 23 || minute > 59) return null;
+
+    const todayOrdinal = Date.UTC(
+      taiwanToday.year, taiwanToday.month - 1, taiwanToday.day
+    );
+    let nearest = null;
+    [taiwanToday.year - 1, taiwanToday.year, taiwanToday.year + 1]
+      .forEach(function(year) {
+        if (!isRealCalendarDate(year, month, day)) return;
+        const ordinal = Date.UTC(year, month - 1, day);
+        const distance = Math.abs(ordinal - todayOrdinal);
+        if (!nearest || distance < nearest.distance) {
+          nearest = { year: year, distance: distance };
+        }
+      });
+    if (!nearest) return null;
+
+    // 台灣時區為 UTC+08:00；以 UTC 時間戳表達台灣牆上時間，避開瀏覽器時區。
+    return Date.UTC(nearest.year, month - 1, day, hour, minute) -
+      (8 * 60 * 60 * 1000);
+  }
+
+  function getEligibleSessions(sessions) {
+    const now = Date.now();
+    const taiwanToday = getTaiwanNowParts();
+    return (Array.isArray(sessions) ? sessions : []).filter(function(session) {
+      const endTimestamp = getSessionEndTimestamp(session, taiwanToday);
+      return endTimestamp !== null && endTimestamp > now;
+    });
+  }
+
+  function displaySelectedSession(session) {
+    selectedSession = session;
+    SESSION_ID = String(session.id);
+    document.getElementById('sessionName').textContent =
+      session.label || '活動名稱未設定';
+    document.getElementById('sessionId').textContent = SESSION_ID;
+    document.getElementById('sessionBanner').classList.remove('hidden');
+    document.getElementById('joinCard').classList.remove('hidden');
+    document.getElementById('changeSessionButton').classList.toggle(
+      'hidden', Boolean(URL_SESSION_ID && String(URL_SESSION_ID) === SESSION_ID)
+    );
+    document.getElementById('sessionPicker').classList.add('hidden');
+    document.getElementById('board').classList.add('hidden');
+    currentPlayer = '';
+    if (refreshTimer) clearInterval(refreshTimer);
+    refreshTimer = null;
+    showMessage('');
+  }
+
+  function showSessionPicker() {
+    document.getElementById('sessionBanner').classList.add('hidden');
+    document.getElementById('joinCard').classList.add('hidden');
+    document.getElementById('board').classList.add('hidden');
+    document.getElementById('sessionPicker').classList.remove('hidden');
+    selectedSession = null;
+    SESSION_ID = '';
+    currentPlayer = '';
+    if (refreshTimer) clearInterval(refreshTimer);
+    refreshTimer = null;
+  }
+
+  function selectSession() {
+    const id = document.getElementById('sessionSelect').value;
+    const session = eligibleSessions.find(function(item) {
+      return String(item.id) === id;
+    });
+    if (session) displaySelectedSession(session);
+  }
+
+  function renderSessionPicker(message) {
+    const picker = document.getElementById('sessionPicker');
+    const select = document.getElementById('sessionSelect');
+    picker.classList.remove('hidden');
+    document.getElementById('sessionBanner').classList.add('hidden');
+    document.getElementById('joinCard').classList.add('hidden');
+    select.innerHTML = '';
+    if (!eligibleSessions.length) {
+      select.innerHTML = '<option value="">沒有可選活動</option>';
+      document.getElementById('sessionPickerMessage').textContent =
+        '目前沒有開放且未過期的活動';
+      return;
+    }
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = '請選擇活動';
+    select.appendChild(placeholder);
+    eligibleSessions.forEach(function(session) {
+      const option = document.createElement('option');
+      option.value = String(session.id);
+      option.textContent = session.label || ('活動 ' + session.id);
+      select.appendChild(option);
+    });
+    document.getElementById('sessionPickerMessage').textContent = message || '';
+  }
+
+  function loadSessions() {
+    document.getElementById('sessionPicker').classList.remove('hidden');
+    document.getElementById('sessionPickerMessage').textContent = '正在讀取活動...';
+    callGAS('getState')
+      .then(function(state) {
+        eligibleSessions = getEligibleSessions(state && state.sessions);
+        const urlSession = eligibleSessions.find(function(session) {
+          return String(session.id) === String(URL_SESSION_ID || '');
+        });
+        if (urlSession) {
+          displaySelectedSession(urlSession);
+          return;
+        }
+        renderSessionPicker(URL_SESSION_ID ? '網址中的活動不存在、格式無效或已過期，請選擇活動。' : '');
+      })
+      .catch(function(error) {
+        renderSessionPicker('活動讀取失敗：' + ((error.message || String(error)) || error));
+      });
+  }
+
+  function showMessage(message) {
+    document.getElementById('message').textContent = message;
+  }
+
+  function testMessage() {
+    showMessage('不足4人排場');
+  }
+
+  // 登入看板
+  function joinBoard() {
+    const name = document.getElementById('playerName').value.trim();
+
+    if (!SESSION_ID || !selectedSession) {
+      showMessage('請先選擇活動');
+      return;
+    }
+
+    if (!name) {
+      showMessage('請輸入報名暱稱');
+      return;
+    }
+
+    currentPlayer = name;
+    document.getElementById('board').classList.remove('hidden');
+    showMessage('已進入看板，正在讀取資料');
+
+    refreshBoard();
+
+    if (refreshTimer) {
+      clearInterval(refreshTimer);
+    }
+
+    refreshTimer = setInterval(function() {
+      if (currentPlayer && !startingMatch && !isRefreshing) {
+        refreshBoard(true);
+      }
+    }, 5000);
+  }
+
+  // 讀取看板資料
+  function refreshBoard(isAuto = false) {
+    if (!currentPlayer || isRefreshing || startingMatch) return;
+
+    isRefreshing = true;
+
+    if (!isAuto) {
+      showMessage('資料讀取中...');
+    }
+
+    callGAS('getBadmintonPlayBoardData', SESSION_ID)
+      .then(function(data) {
+        isRefreshing = false;
+
+        if (!data || !data.success) {
+          if (!isAuto) {
+            showMessage('資料讀取失敗');
+          }
+          return;
+        }
+
+        renderBoard(data);
+
+        if (!isAuto) {
+          showMessage('資料更新時間：' + data.updatedAt);
+        }
+      })
+      .catch(function(error) {
+        isRefreshing = false;
+
+        if (!isAuto) {
+          showMessage('讀取失敗：' + (error.message || String(error)));
+        }
+      });
+  }
+
+  // 顯示看板
+  function renderBoard(data) {
+    const me = data.players.find(
+      p => p.name === currentPlayer
+    );
+
+    document.getElementById('myStatus').innerHTML = me
+      ? `<span class="status">${escapeHtml(me.status)}</span>
+         <div class="muted">累計上場：${me.games} 次</div>`
+      : '找不到你的報名資料，請確認暱稱是否正確';
+
+    const isOnCourt = me && me.status === '場上';
+
+    const courtsEl = document.getElementById('courts');
+
+    if (!data.courts.length) {
+      courtsEl.innerHTML = '<div class="empty">目前尚無場地資料</div>';
+    } else {
+      courtsEl.innerHTML = data.courts.map(court => {
+        const isPlayer = court.players.includes(currentPlayer);
+        const hasFourPlayers = court.players.length === 4;
+
+        const canStart =
+          court.status === '尚未開始' &&
+          hasFourPlayers &&
+          isPlayer;
+
+        const canEnd =
+          court.status === '進行中' &&
+          hasFourPlayers &&
+          isPlayer;
+
+        const canAutoNext =
+          court.status === '已結束' &&
+          !isOnCourt;
+
+        return `
+          <div class="court">
+            <div class="court-title">
+              第 ${escapeHtml(court.courtNumber)} 面場地
+            </div>
+
+            <div>狀態：${escapeHtml(court.status)}</div>
+
+            <div class="players">
+              ${court.players.length
+                ? court.players.map(name => escapeHtml(name)).join('<br>')
+                : '尚無上場球友'}
+            </div>
+
+            ${canStart ? `
+              <button
+                class="start"
+                onclick="startMatch('${escapeHtml(court.matchId)}')">
+                開始場次
+              </button>
+            ` : ''}
+
+            ${canEnd ? `
+              <button
+                class="rest"
+                onclick="endMatch('${escapeHtml(court.matchId)}')">
+                結束場次
+              </button>
+            ` : ''}
+
+            ${canAutoNext ? `
+              <button
+                class="start"
+                onclick="autoNextMatch(
+                  '${escapeHtml(court.courtNumber)}',
+                  '${escapeHtml(court.matchId)}'
+                )">
+                自動排下一場
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('waiting').innerHTML =
+      data.waiting.length
+        ? data.waiting.map((p, i) =>
+            `${i + 1}. ${escapeHtml(p.name)}（上場 ${p.games} 次）`
+          ).join('<br>')
+        : '目前沒有人排隊';
+
+    document.getElementById('resting').innerHTML =
+      data.resting.length
+        ? data.resting.map(p => escapeHtml(p.name)).join('<br>')
+        : '目前沒有人休息';
+  }
+
+  // 開始比賽
+  function startMatch(matchId) {
+    if (!currentPlayer) {
+      showMessage('請先登入');
+      return;
+    }
+
+    if (startingMatch) return;
+
+    startingMatch = true;
+    showMessage('正在啟動場次...');
+
+    callGAS('startBadmintonMatch', SESSION_ID, matchId, currentPlayer)
+      .then(function(result) {
+        startingMatch = false;
+
+        showMessage(
+          result && result.message
+            ? result.message
+            : '場次啟動完成'
+        );
+
+        refreshBoard();
+      })
+      .catch(function(error) {
+        startingMatch = false;
+        showMessage('開始場次失敗：' + (error.message || String(error)));
+      });
+  }
+
+  // 結束比賽
+  function endMatch(matchId) {
+    if (!currentPlayer) {
+      showMessage('請先登入');
+      return;
+    }
+
+    if (startingMatch) return;
+
+    if (!confirm('確定要結束這場比賽嗎？')) {
+      return;
+    }
+
+    startingMatch = true;
+    showMessage('正在結束場次...');
+
+    callGAS('endBadmintonMatch', SESSION_ID, matchId, currentPlayer)
+      .then(function(result) {
+        startingMatch = false;
+
+        showMessage(
+          result && result.message
+            ? result.message
+            : '場次已結束'
+        );
+
+        refreshBoard();
+      })
+      .catch(function(error) {
+        startingMatch = false;
+        showMessage('結束場次失敗：' + (error.message || String(error)));
+      });
+  }
+
+  // 自動安排下一場
+  function autoNextMatch(courtNumber, previousMatchId) {
+    if (!currentPlayer) {
+      showMessage('請先登入');
+      return;
+    }
+
+    if (startingMatch) return;
+
+    if (!confirm(`確定要安排第 ${courtNumber} 面場地的下一場嗎？`)) {
+      return;
+    }
+
+    startingMatch = true;
+    showMessage('正在安排下一場...');
+
+    callGAS('autoAllocateNextMatch', SESSION_ID, courtNumber, previousMatchId, currentPlayer)
+      .then(function(result) {
+        startingMatch = false;
+
+        let message = '下一場安排完成';
+        let data = result;
+
+        if (typeof result === 'string') {
+          try {
+            data = JSON.parse(result);
+          } catch (e) {
+            data = null;
+          }
+        }
+
+        const resultText = typeof result === 'string'
+          ? result
+          : '';
+
+        if (
+          resultText.includes('排隊人數不足') ||
+          (data && data.message && data.message.includes('排隊人數不足'))
+        ) {
+          message = '不足4人排場';
+        } else if (data && data.message) {
+          message = data.message;
+        }
+
+        showMessage(message);
+        refreshBoard();
+      })
+      .catch(function(error) {
+        startingMatch = false;
+
+        const errorMessage = String((error.message || String(error)) || error);
+
+        if (
+          errorMessage.includes('不足4人排場') ||
+          errorMessage.includes('排隊人數不足')
+        ) {
+          showMessage('不足4人排場');
+        } else {
+          showMessage('自動排場失敗：' + errorMessage);
+        }
+
+        refreshBoard();
+      });
+  }
+
+  // HTML 安全處理
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]);
+  }
+
+  // 加入排隊或休息
+  function changeStatus(status) {
+    if (!currentPlayer) {
+      showMessage('請先輸入暱稱登入');
+      return;
+    }
+
+    const allowedStatuses = ['排隊中', '休息中'];
+
+    if (!allowedStatuses.includes(status)) {
+      showMessage('不支援的狀態');
+      return;
+    }
+
+    if (startingMatch) return;
+
+    startingMatch = true;
+    showMessage('正在更新狀態...');
+
+    callGAS('updateBadmintonPlayerStatus', SESSION_ID, currentPlayer, status, currentPlayer)
+      .then(function(result) {
+        startingMatch = false;
+        showMessage('狀態更新成功：' + status);
+        refreshBoard();
+      })
+      .catch(function(error) {
+        startingMatch = false;
+        showMessage('更新失敗：' + (error.message || String(error)));
+      });
+  }
+
+  // 頁面開啟時讀取並篩選活動
+  loadSessions();
+</script>
+
+</body>
+</html>
