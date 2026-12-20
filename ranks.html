@@ -52,8 +52,9 @@
     .row {
       background:#fff; border-radius:14px; padding:14px 16px;
       box-shadow:0 2px 8px rgba(0,0,0,.06);
-      display:flex; align-items:center; gap:12px;
+      display:flex; flex-direction:column; align-items:stretch; gap:11px;
     }
+    .row-top { display:flex; align-items:center; gap:12px; }
     .rank-badge {
       flex:0 0 auto; min-width:44px; text-align:center; color:#fff; font-weight:700;
       font-size:14px; padding:6px 10px; border-radius:10px; letter-spacing:1px;
@@ -64,6 +65,31 @@
     .stat { font-size:13px; color:#8C948C; white-space:nowrap; }
     .stat b { color:#212121; font-size:15px; }
     .next-hint { font-size:11px; color:var(--green); white-space:nowrap; }
+    /* 遊戲經驗值橫條 */
+    .xp-wrap { width:100%; }
+    .xp-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:5px; }
+    .xp-label { font-size:12px; font-weight:700; color:var(--green); }
+    .xp-pct { font-size:12px; color:#5A625A; }
+    .xp-pct b { color:var(--green); font-size:14px; }
+    .xp-track {
+      position:relative; width:100%; height:16px; border-radius:9px;
+      background:#E4EAE4; box-shadow:inset 0 0 0 1px rgba(0,0,0,.05); overflow:hidden;
+    }
+    .xp-fill {
+      position:absolute; top:0; left:0; height:100%; border-radius:9px;
+      background:linear-gradient(90deg,var(--green),var(--green-dk));
+      min-width:3px; transition:width .35s ease;
+    }
+    .xp-tick {
+      position:absolute; top:0; height:100%; width:2px; background:rgba(0,0,0,.26);
+    }
+    .xp-tick.next { background:#FFB300; width:3px; box-shadow:0 0 5px rgba(255,179,0,.75); }
+    .xp-scale { position:relative; height:15px; margin-top:4px; }
+    .xp-scale span {
+      position:absolute; transform:translateX(-50%); font-size:10px; color:#8C948C; white-space:nowrap;
+    }
+    .xp-scale span.next { color:#B26A00; font-weight:700; }
+    .xp-note { margin-top:2px; font-size:11px; color:#8C948C; }
     .back { display:block; text-align:center; margin:22px 0 8px; color:var(--green); font-size:14px; text-decoration:none; font-weight:700; }
     .back:active { opacity:.7; }
     footer { text-align:center; color:#A8B0A8; font-size:11px; padding:10px 0 24px; }
@@ -88,7 +114,7 @@
         <div class="legend-item"><span class="rank-badge" style="background:#8B4513">木</span><span class="legend-text">參與率 ≥40%</span></div>
         <div class="legend-item"><span class="rank-badge" style="background:#9E9E9E">陌生</span><span class="legend-text">剛加入，尚未達升級條件</span></div>
       </div>
-      <div class="legend-note">分級只升不降。參與率＝實際報到（參與）場次 ÷ 總活動場次。</div>
+      <div class="legend-note">分級只升不降。參與率＝實際報到（參與）場次 ÷ 總活動場次。下方經驗條為目前參與率，橘色刻度為下一級門檻。</div>
     </div>
     <div id="content">
       <div class="state">載入中…</div>
@@ -119,6 +145,27 @@
         "木": "wood", "wood": "wood",
         "陌生": "stranger", "stranger": "stranger"
       };
+
+      // 升級門檻（參與率）：木 ≥40%、銀 ≥70%、金 ≥90%。
+      var THRESHOLDS = [
+        { label: "木", th: 0.4 },
+        { label: "銀", th: 0.7 },
+        { label: "金", th: 0.9 }
+      ];
+
+      // 依「當前參與率」重算顯示等級（與後端 rankFromStats_ 同一門檻），
+      // 不再只照後端回傳的 rank 顯示。原因：後端若仍回傳舊出席率時代的存檔等級
+      // （例如 Leo 50% 卻回傳金），前端只照 rank 顯示就會出現「50% 顯示金・已達最高級」。
+      // 現在前端一律以參與率（attended ÷ total）重算等級，與參與率、經驗條、下一級提示保持一致；
+      // lineGroup=true 時保底為木（與後端一致）。門檻：金≥90%、銀≥70%、木≥40%，否則陌生。
+      function rankFromRate(rateFrac, lineGroup) {
+        var r = Number(rateFrac);
+        if (!isFinite(r)) r = 0;
+        if (r >= 0.9) return "gold";
+        if (r >= 0.7) return "silver";
+        if (r >= 0.4 || lineGroup === true) return "wood";
+        return "stranger";
+      }
 
       function normalizeRank(raw) {
         if (raw == null) return "stranger";
@@ -160,10 +207,64 @@
         return "再來 " + diff + " 場升" + next.label;
       }
 
+      // 目前等級的「下一級門檻」比例，用於經驗條橘色刻度標示。金為最高級，無下一級。
+      function nextThreshold(rank) {
+        if (rank === "stranger") return 0.4;
+        if (rank === "wood") return 0.7;
+        if (rank === "silver") return 0.9;
+        return null; // gold
+      }
+
       function escapeHtml(s) {
         return String(s).replace(/[&<>"']/g, function (c) {
           return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
         });
+      }
+
+      // 產生遊戲經驗值橫條：填充寬度＝目前參與率，刻度＝各級門檻，橘色＝下一級門檻。
+      function xpBarHtml(rank, attended, totalShown) {
+        var frac = totalShown > 0 ? (attended / totalShown) : 0;
+        if (!(frac > 0)) frac = 0;
+        if (frac > 1) frac = 1;
+        var pct = Math.round(frac * 100);
+        var nextTh = nextThreshold(rank);
+
+        var ticks = "";
+        var scale = "";
+        THRESHOLDS.forEach(function (t) {
+          var left = t.th * 100;
+          var isNext = (nextTh != null && t.th === nextTh);
+          ticks += '<span class="xp-tick' + (isNext ? " next" : "") + '" style="left:' + left + '%"></span>';
+          scale += '<span class="' + (isNext ? "next" : "") + '" style="left:' + left + '%">' +
+                   t.label + " " + Math.round(t.th * 100) + "%</span>";
+        });
+
+        var note;
+        if (rank === "gold") {
+          note = "已達最高級";
+        } else if (nextTh != null && frac >= nextTh) {
+          note = "已達下一級門檻";
+        } else if (nextTh != null) {
+          var gapPct = Math.round((nextTh - frac) * 100);
+          note = "距離下一級門檻還差 " + gapPct + "%";
+        } else {
+          note = "";
+        }
+
+        return (
+          '<div class="xp-wrap">' +
+            '<div class="xp-head">' +
+              '<span class="xp-label">⚡ 經驗值</span>' +
+              '<span class="xp-pct">目前 <b>' + pct + '%</b></span>' +
+            '</div>' +
+            '<div class="xp-track">' +
+              '<div class="xp-fill" style="width:' + pct + '%"></div>' +
+              ticks +
+            '</div>' +
+            '<div class="xp-scale">' + scale + '</div>' +
+            (note ? '<div class="xp-note">' + escapeHtml(note) + '</div>' : '') +
+          '</div>'
+        );
       }
 
       function render(players) {
@@ -206,9 +307,12 @@
             '</div>';
           html +=
             '<div class="row">' +
-              '<span class="rank-badge" style="background:' + r.color + '">' + r.label + '</span>' +
-              '<span class="name">' + escapeHtml(p._name) + '</span>' +
-              statsHtml +
+              '<div class="row-top">' +
+                '<span class="rank-badge" style="background:' + r.color + '">' + r.label + '</span>' +
+                '<span class="name">' + escapeHtml(p._name) + '</span>' +
+                statsHtml +
+              '</div>' +
+              xpBarHtml(p._rank, p._attended, totalShown) +
             '</div>';
         });
         html += '</div>';
@@ -259,13 +363,24 @@
               var name = p.name != null ? p.name
                 : (p["姓名"] != null ? p["姓名"]
                 : (p.displayName != null ? p.displayName : "（未命名）"));
-              var rank = p.rank != null ? p.rank : (p["分級"] != null ? p["分級"] : p.level);
+              var attended = toNumber(p.attended);
+              var total = toNumber(p.totalActivities != null ? p.totalActivities : p.totalSessions);
+              var rateRaw = p.participationRate != null ? p.participationRate : p.attendanceRate;
+              var rateFrac = Number(rateRaw);
+              if (!isFinite(rateFrac)) rateFrac = 0;
+              // 參與率優先以 participationRate（0-1 小數）為準；若後端未回傳則由 attended/total 推得。
+              if ((rateRaw == null || !isFinite(Number(rateRaw))) && total > 0) {
+                rateFrac = attended / total;
+              }
+              var lineGroup = p.lineGroup === true;
+              // 顯示等級依當前參與率重算（含 lineGroup 保底木），與後端一致且不受舊存檔等級影響。
+              var rankKey = rankFromRate(rateFrac, lineGroup);
               return {
                 _name: name,
-                _rank: normalizeRank(rank),
-                _attended: toNumber(p.attended),
-                _total: toNumber(p.totalActivities != null ? p.totalActivities : p.totalSessions),
-                _rate: formatRate(p.participationRate != null ? p.participationRate : p.attendanceRate)
+                _rank: rankKey,
+                _attended: attended,
+                _total: total,
+                _rate: formatRate(rateFrac)
               };
             });
             render(normalized);
