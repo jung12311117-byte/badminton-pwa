@@ -1368,149 +1368,115 @@
       );
   }
 
-  function updateStatus(index, field, checked, input) {
+  // ===== 報到/收費：樂觀更新 + 背景序列化佇列 =====
+  // 設計：勾選後畫面立即更新（樂觀更新），背景一次只送一個存檔請求，
+  // 同一球友同一欄位的連續勾選會合併成最新值，避免多人同時報到時
+  // 後端寫入鎖互相排隊造成卡住，也不會亂序或互相覆蓋。
+  let saveRunning = false;
+  const pendingStatus = {};   // key -> 待送/進行中的最新狀態
+  const inflightStatus = {};  // key -> 背景請求進行中
 
-    const session = getCurrentSession();
+  function statusKey(sessionId, name, field) {
+    return String(sessionId) + '|' + String(name).trim() + '|' + field;
+  }
 
-    const block = getCurrentBlock();
+  function pendingCount() {
+    return Object.keys(pendingStatus).length;
+  }
 
+  function pumpSaves() {
+    if (saveRunning) return;
 
-
-
-    if (!block || !session) return;
-
-
-
-
-    const person = block.attendees[index];
-
-    if (!person) return;
-
-
-
-
-    const name = person.name;
-
-
-
-
-    // 保存前記錄同一球友所有時段的原始狀態。
-
-    const originalValues = [];
-
-
-
-
-    session.blocks.forEach(function(targetBlock) {
-
-      (targetBlock.attendees || []).forEach(function(targetPerson) {
-
-        if (String(targetPerson.name).trim() === String(name).trim()) {
-
-          originalValues.push({
-
-            person: targetPerson,
-
-            value: targetPerson[field]
-
-          });
-
-        }
-
-      });
-
+    const key = Object.keys(pendingStatus).find(function(k) {
+      return !inflightStatus[k];
     });
+    if (!key) return;
 
+    const p = pendingStatus[key];
+    const sendingValue = p.desired;
+    saveRunning = true;
+    inflightStatus[key] = true;
+    setStatus('背景同步中…（待存 ' + pendingCount() + ' 位）');
 
-
-
-    // 立即同步前端所有時段。
-
-    updateLocalSharedStatus(session, name, field, checked);
-
-
-
-
-    input.disabled = true;
-
-    savingCount++;
-
-    setStatus('正在保存...');
-
-
-
-
-    renderPage();
-
-
-
+    const fieldArg = p.field === 'checkedIn' ? '已報到' : '已收費';
 
     google.script.run
-
       .withSuccessHandler(function() {
+        saveRunning = false;
+        delete inflightStatus[key];
 
-        savingCount--;
+        // 已成功寫入的值成為新的基準。
+        p.baseline = sendingValue;
 
-        input.disabled = false;
+        // 若送出期間又勾了不同值，保留在佇列稍後再送；否則完成。
+        if (pendingStatus[key] && pendingStatus[key].desired === sendingValue) {
+          delete pendingStatus[key];
+        }
 
+        if (pendingCount() === 0) {
+          setStatus('✓ 全部保存成功');
+          renderPage();
+        }
+        pumpSaves();
+      })
+      .withFailureHandler(function(error) {
+        saveRunning = false;
+        delete inflightStatus[key];
 
-
+        // 失敗：把該球友所有時段還原回最後一次成功寫入的基準值。
+        updateLocalSharedStatus(p.session, p.name, p.field, p.baseline);
+        delete pendingStatus[key];
 
         setStatus(
-
-          savingCount > 0 ? '還有資料正在保存...' : '✓ 保存成功'
-
+          '「' + p.name + '」保存失敗：' +
+          (error && error.message ? error.message : error) + '，已恢復原狀態',
+          true
         );
-
-
-
-
-        // 後端成功後，重新確保所有時段狀態一致。
-
-        updateLocalSharedStatus(session, name, field, checked);
-
         renderPage();
-
+        pumpSaves();
       })
-
-      .withFailureHandler(function(error) {
-
-        savingCount--;
-
-
-
-
-        // 失敗時還原同一球友所有時段。
-
-        originalValues.forEach(function(item) {
-
-          item.person[field] = item.value;
-
-        });
-
-
-
-
-        renderPage();
-
-        setStatus('保存失敗：' + error.message, true);
-
-      })
-
       .updateCheckInFeeStatus(
-
-        session.sessionId,
-
-        block.blockId,
-
-        name,
-
-        field === 'checkedIn' ? '已報到' : '已收費',
-
-        checked
-
+        p.session.sessionId,
+        p.blockId,
+        p.name,
+        fieldArg,
+        sendingValue
       );
+  }
 
+  function updateStatus(index, field, checked, input) {
+    const session = getCurrentSession();
+    const block = getCurrentBlock();
+    if (!block || !session) return;
+
+    const person = block.attendees[index];
+    if (!person) return;
+
+    const name = person.name;
+    const key = statusKey(session.sessionId, name, field);
+
+    // 記錄基準值（本次勾選前、最後一次成功寫入的值），只在首次建立時記錄。
+    if (!pendingStatus[key]) {
+      pendingStatus[key] = {
+        session: session,
+        blockId: block.blockId,
+        name: name,
+        field: field,
+        baseline: person[field] === true,
+        desired: checked
+      };
+    } else {
+      // 已有待送項目：合併為最新勾選值，不重複送。
+      pendingStatus[key].desired = checked;
+      pendingStatus[key].blockId = block.blockId;
+      pendingStatus[key].session = session;
+    }
+
+    // 樂觀更新：立即同步同一球友所有時段並重繪，不鎖住使用者。
+    updateLocalSharedStatus(session, name, field, checked);
+    renderPage();
+
+    pumpSaves();
   }
 
 
