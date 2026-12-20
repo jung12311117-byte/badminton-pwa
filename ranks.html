@@ -60,8 +60,10 @@
       box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);
     }
     .name { flex:1 1 auto; font-size:16px; font-weight:700; word-break:break-word; }
-    .stat { flex:0 0 auto; font-size:13px; color:#8C948C; white-space:nowrap; }
+    .stats { flex:0 0 auto; display:flex; flex-direction:column; align-items:flex-end; gap:2px; }
+    .stat { font-size:13px; color:#8C948C; white-space:nowrap; }
     .stat b { color:#212121; font-size:15px; }
+    .next-hint { font-size:11px; color:var(--green); white-space:nowrap; }
     .back { display:block; text-align:center; margin:22px 0 8px; color:var(--green); font-size:14px; text-decoration:none; font-weight:700; }
     .back:active { opacity:.7; }
     footer { text-align:center; color:#A8B0A8; font-size:11px; padding:10px 0 24px; }
@@ -140,6 +142,24 @@
         return Math.round(n * 100) + "%";
       }
 
+      // 下一級門檻：木 ≥40%、銀 ≥70%、金 ≥90%（只升不降）。
+      // 以目前 attended 與 total 為基準，下一級所需最小參與場次 = ceil(門檻 × total)；
+      // 差額 = 需要場次 − attended。差額 ≤0 不顯示（已達標／只升不降）。
+      // total 為 0 無法計算，不顯示。金為最高級，顯示「已達最高級」。
+      function nextHint(rank, attended, total) {
+        if (rank === "gold") return "已達最高級";
+        if (!(total > 0)) return "";
+        var next;
+        if (rank === "stranger") next = { label: "木", th: 0.4 };
+        else if (rank === "wood") next = { label: "銀", th: 0.7 };
+        else if (rank === "silver") next = { label: "金", th: 0.9 };
+        else return "";
+        var need = Math.ceil(next.th * total);
+        var diff = need - attended;
+        if (diff <= 0) return "";
+        return "再來 " + diff + " 場升" + next.label;
+      }
+
       function escapeHtml(s) {
         return String(s).replace(/[&<>"']/g, function (c) {
           return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -177,9 +197,13 @@
         players.forEach(function (p) {
           var r = RANKS[p._rank];
           var totalShown = p._total > 0 ? p._total : globalTotal;
+          var hint = nextHint(p._rank, p._attended, totalShown);
           var statsHtml =
-            '<span class="stat">參與 <b>' + p._attended + '</b> / 總 ' + totalShown + ' 場</span>' +
-            '<span class="stat">參與率 <b>' + p._rate + '</b></span>';
+            '<div class="stats">' +
+              '<span class="stat">參與 <b>' + p._attended + '</b> / 總 ' + totalShown + ' 場</span>' +
+              '<span class="stat">參與率 <b>' + p._rate + '</b></span>' +
+              (hint ? '<span class="next-hint">' + escapeHtml(hint) + '</span>' : '') +
+            '</div>';
           html +=
             '<div class="row">' +
               '<span class="rank-badge" style="background:' + r.color + '">' + r.label + '</span>' +
