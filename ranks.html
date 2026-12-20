@@ -40,6 +40,8 @@
       box-shadow:0 2px 8px rgba(0,0,0,.06);
     }
     .legend-title { font-size:14px; font-weight:700; color:var(--green); margin-bottom:10px; }
+    .legend-total { font-size:14px; color:#212121; font-weight:700; margin-bottom:10px; }
+    .legend-total b { color:var(--green); font-size:16px; }
     .legend-items { display:flex; flex-direction:column; gap:8px; }
     .legend-item { display:flex; align-items:center; gap:10px; }
     .legend-text { font-size:13px; color:#5A625A; }
@@ -77,6 +79,7 @@
     </div>
     <div class="legend">
       <div class="legend-title">分級顏色說明</div>
+      <div class="legend-total" id="totalSessions" style="display:none"></div>
       <div class="legend-items">
         <div class="legend-item"><span class="rank-badge" style="background:#FFD700">金</span><span class="legend-text">參與率 ≥90%</span></div>
         <div class="legend-item"><span class="rank-badge" style="background:#C0C0C0">銀</span><span class="legend-text">參與率 ≥70%</span></div>
@@ -98,6 +101,7 @@
       var contentEl = document.getElementById("content");
       var countEl = document.getElementById("count");
       var refreshBtn = document.getElementById("refresh");
+      var totalEl = document.getElementById("totalSessions");
 
       // rank key -> { order, label, color }
       var RANKS = {
@@ -153,14 +157,28 @@
         if (!players.length) {
           contentEl.innerHTML = '<div class="state">目前尚無球友分級資料。</div>';
           countEl.textContent = "";
+          if (totalEl) totalEl.style.display = "none";
           return;
+        }
+
+        // 全域總活動場次（所有球友共用同一分母）：取各球友 totalActivities 的最大值。
+        var globalTotal = 0;
+        players.forEach(function (p) { if (p._total > globalTotal) globalTotal = p._total; });
+        if (totalEl) {
+          if (globalTotal > 0) {
+            totalEl.innerHTML = '總活動場次：<b>' + globalTotal + '</b> 場';
+            totalEl.style.display = "";
+          } else {
+            totalEl.style.display = "none";
+          }
         }
 
         var html = '<div class="list">';
         players.forEach(function (p) {
           var r = RANKS[p._rank];
+          var totalShown = p._total > 0 ? p._total : globalTotal;
           var statsHtml =
-            '<span class="stat">出席 <b>' + p._attended + '</b></span>' +
+            '<span class="stat">參與 <b>' + p._attended + '</b> / 總 ' + totalShown + ' 場</span>' +
             '<span class="stat">參與率 <b>' + p._rate + '</b></span>';
           html +=
             '<div class="row">' +
@@ -175,6 +193,7 @@
       }
 
       function showError(msg) {
+        if (totalEl) totalEl.style.display = "none";
         contentEl.innerHTML =
           '<div class="state">' +
             '<div class="err">載入失敗：' + escapeHtml(msg) + '</div>' +
@@ -187,6 +206,7 @@
       function load() {
         contentEl.innerHTML = '<div class="state">載入中…</div>';
         countEl.textContent = "";
+        if (totalEl) totalEl.style.display = "none";
         refreshBtn.disabled = true;
 
         fetch(API_URL, {
@@ -220,6 +240,7 @@
                 _name: name,
                 _rank: normalizeRank(rank),
                 _attended: toNumber(p.attended),
+                _total: toNumber(p.totalActivities != null ? p.totalActivities : p.totalSessions),
                 _rate: formatRate(p.participationRate != null ? p.participationRate : p.attendanceRate)
               };
             });
