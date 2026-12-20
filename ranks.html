@@ -35,6 +35,15 @@
     }
     .refresh:active { transform:scale(.96); }
     .refresh:disabled { opacity:.6; cursor:default; }
+    .legend {
+      background:#fff; border-radius:14px; padding:14px 16px; margin-bottom:14px;
+      box-shadow:0 2px 8px rgba(0,0,0,.06);
+    }
+    .legend-title { font-size:14px; font-weight:700; color:var(--green); margin-bottom:10px; }
+    .legend-items { display:flex; flex-direction:column; gap:8px; }
+    .legend-item { display:flex; align-items:center; gap:10px; }
+    .legend-text { font-size:13px; color:#5A625A; }
+    .legend-note { margin-top:10px; font-size:12px; color:#8C948C; line-height:1.5; }
     .state { text-align:center; color:#8C948C; font-size:15px; padding:40px 0; }
     .state .err { color:#b3261e; font-weight:700; margin-bottom:14px; }
     .list { display:flex; flex-direction:column; gap:10px; }
@@ -65,6 +74,16 @@
     <div class="toolbar">
       <span class="count" id="count"></span>
       <button class="refresh" id="refresh" type="button">🔄 重新整理</button>
+    </div>
+    <div class="legend">
+      <div class="legend-title">分級顏色說明</div>
+      <div class="legend-items">
+        <div class="legend-item"><span class="rank-badge" style="background:#FFD700">金</span><span class="legend-text">參與率 ≥90%</span></div>
+        <div class="legend-item"><span class="rank-badge" style="background:#C0C0C0">銀</span><span class="legend-text">參與率 ≥70%</span></div>
+        <div class="legend-item"><span class="rank-badge" style="background:#8B4513">木</span><span class="legend-text">參與率 ≥40%</span></div>
+        <div class="legend-item"><span class="rank-badge" style="background:#9E9E9E">陌生</span><span class="legend-text">剛加入，尚未達升級條件</span></div>
+      </div>
+      <div class="legend-note">分級只升不降。參與率＝實際報到（參與）場次 ÷ 總活動場次。</div>
     </div>
     <div id="content">
       <div class="state">載入中…</div>
@@ -110,7 +129,7 @@
         return isFinite(n) ? n : 0;
       }
 
-      // attendanceRate arrives as a 0-1 fraction; render as an integer percentage.
+      // participationRate arrives as a 0-1 fraction; render as an integer percentage.
       function formatRate(v) {
         var n = Number(v);
         if (!isFinite(n)) return "0%";
@@ -142,7 +161,7 @@
           var r = RANKS[p._rank];
           var statsHtml =
             '<span class="stat">出席 <b>' + p._attended + '</b></span>' +
-            '<span class="stat">出席率 <b>' + p._rate + '</b></span>';
+            '<span class="stat">參與率 <b>' + p._rate + '</b></span>';
           html +=
             '<div class="row">' +
               '<span class="rank-badge" style="background:' + r.color + '">' + r.label + '</span>' +
@@ -201,7 +220,7 @@
                 _name: name,
                 _rank: normalizeRank(rank),
                 _attended: toNumber(p.attended),
-                _rate: formatRate(p.attendanceRate)
+                _rate: formatRate(p.participationRate != null ? p.participationRate : p.attendanceRate)
               };
             });
             render(normalized);
