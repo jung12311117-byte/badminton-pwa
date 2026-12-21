@@ -740,48 +740,7 @@
 
 
 
-    <hr style="border:0;border-top:1px solid #eaecf0;margin:22px 0;">
-
-
-
-    <h3 class="section-title">👥 群友名單</h3>
-
-
-
-    <div class="muted">
-      設定 LINE 群組成員。被列在名單中的球友，名字旁會顯示「群友」小標示。
-      姓名照球友名單上顯示的原字輸入（「吉」與「吉吉」視為不同人，不會互相連動）。
-      新增或刪除後，要按「儲存名單」才會寫入生效。
-    </div>
-
-
-
-    <div id="groupMemberList" class="gm-list"></div>
-
-
-
-    <div class="gm-add">
-      <input
-        id="newGroupName"
-        type="text"
-        placeholder="輸入姓名後按新增"
-        autocomplete="off"
-        oninput="validateNewMemberInput()"
-      >
-      <button id="addMemberBtn" onclick="addGroupMemberHandler()" disabled>新增</button>
-    </div>
-
-
-
-    <button id="saveGroupBtn" onclick="saveGroupMembersHandler()">儲存名單</button>
-
-
-
-    <div id="groupMemberMsg" class="muted"></div>
-
-
-
-  </div>
+</div>
 
 
 
@@ -1044,26 +1003,6 @@
 
     if (rankMsgBox) rankMsgBox.textContent = '';
 
-    groupMembers = [];
-
-    if (typeof renderGroupMembers === 'function') renderGroupMembers();
-
-    const gmMsgBox = document.getElementById('groupMemberMsg');
-
-    if (gmMsgBox) gmMsgBox.textContent = '';
-
-    const newMemberInput = document.getElementById('newGroupName');
-
-    if (newMemberInput) newMemberInput.value = '';
-
-    const addMemberBtn = document.getElementById('addMemberBtn');
-
-    if (addMemberBtn) addMemberBtn.disabled = true;
-
-    const saveGroupBtn = document.getElementById('saveGroupBtn');
-
-    if (saveGroupBtn) { saveGroupBtn.disabled = false; saveGroupBtn.textContent = '儲存名單'; }
-
   }
 
 
@@ -1260,11 +1199,6 @@
         loadAdminCodes();
 
         loadPlayerRanks();
-
-        loadGroupMembers();
-
-
-
 
         document.getElementById('adminCode').value = '';
 
@@ -2086,126 +2020,6 @@
         loadPlayerRanks();
       })
       .togglePlayerLineGroup(p.name, verifiedSessionId, verifiedCode);
-  }
-
-
-
-  // ===== 群友名單編輯（僅管理頁可操作；球友入口只讀不可改）=====
-  // 名單為「整份覆寫」：先載入現有名單到 groupMembers，新增/刪除只改本地陣列，
-  // 按「儲存名單」才整份寫回後端 saveGroupMembers（寫入 Config group_members 列）。
-  let groupMembers = [];
-
-  function setGroupMemberMsg(text) {
-    const box = document.getElementById('groupMemberMsg');
-    if (box) box.textContent = text || '';
-  }
-
-  function renderGroupMembers() {
-    const box = document.getElementById('groupMemberList');
-    if (!box) return;
-
-    if (!groupMembers.length) {
-      box.innerHTML = '<div class="muted">目前尚未設定任何群友。</div>';
-      return;
-    }
-
-    let html = '';
-    groupMembers.forEach(function (name, index) {
-      html += '<div class="gm-row">';
-      html += '<span class="gm-name">' + escapeHtml(name) + '</span>';
-      html += '<button class="icon-btn del" onclick="removeGroupMember(' + index + ')">刪除</button>';
-      html += '</div>';
-    });
-    box.innerHTML = html;
-  }
-
-  function loadGroupMembers() {
-    if (!verifiedSessionId || !verifiedCode) return;
-
-    setGroupMemberMsg('載入群友名單中...');
-    google.script.run
-      .withSuccessHandler(function (response) {
-        if (!response || response.ok !== true) {
-          setGroupMemberMsg(response && response.message ? response.message : '無法載入群友名單。');
-          return;
-        }
-        groupMembers = Array.isArray(response.members) ? response.members.slice() : [];
-        renderGroupMembers();
-        setGroupMemberMsg('');
-      })
-      .withFailureHandler(function (error) {
-        setGroupMemberMsg('載入群友名單失敗：' + error.message);
-      })
-      .getGroupMembers(verifiedSessionId, verifiedCode);
-  }
-
-  function validateNewMemberInput() {
-    const input = document.getElementById('newGroupName');
-    if (!input) return;
-    // 姓名內不可含分隔符（會破壞 Config B 欄格式），多餘空白收合。
-    input.value = input.value.replace(/[\n,，、;；]/g, '').replace(/\s+/g, ' ').trim();
-    const btn = document.getElementById('addMemberBtn');
-    if (btn) btn.disabled = input.value.length === 0;
-  }
-
-  function addGroupMemberHandler() {
-    const input = document.getElementById('newGroupName');
-    if (!input) return;
-    const name = input.value.replace(/[\n,，、;；]/g, '').replace(/\s+/g, ' ').trim();
-    if (!name) {
-      setGroupMemberMsg('請輸入姓名。');
-      return;
-    }
-    if (groupMembers.indexOf(name) !== -1) {
-      setGroupMemberMsg('「' + name + '」已在名單中。');
-      input.value = '';
-      validateNewMemberInput();
-      return;
-    }
-    groupMembers.push(name);
-    input.value = '';
-    validateNewMemberInput();
-    renderGroupMembers();
-    setGroupMemberMsg('已加入「' + name + '」，按「儲存名單」才會寫入生效。');
-  }
-
-  function removeGroupMember(index) {
-    if (index < 0 || index >= groupMembers.length) return;
-    const removed = groupMembers[index];
-    groupMembers.splice(index, 1);
-    renderGroupMembers();
-    setGroupMemberMsg('已移除「' + removed + '」，按「儲存名單」才會生效。');
-  }
-
-  function saveGroupMembersHandler() {
-    if (!verifiedSessionId || !verifiedCode) {
-      setStatus('請先完成管理權限驗證。');
-      return;
-    }
-
-    const btn = document.getElementById('saveGroupBtn');
-    btn.disabled = true;
-    btn.textContent = '儲存中...';
-    setGroupMemberMsg('');
-
-    google.script.run
-      .withSuccessHandler(function (response) {
-        btn.disabled = false;
-        btn.textContent = '儲存名單';
-        if (!response || response.ok !== true) {
-          setGroupMemberMsg(response && response.message ? response.message : '儲存失敗。');
-          return;
-        }
-        groupMembers = Array.isArray(response.members) ? response.members.slice() : groupMembers;
-        renderGroupMembers();
-        setGroupMemberMsg(response.message || '已儲存群友名單。');
-      })
-      .withFailureHandler(function (error) {
-        btn.disabled = false;
-        btn.textContent = '儲存名單';
-        setGroupMemberMsg('儲存失敗：' + error.message);
-      })
-      .saveGroupMembers(groupMembers, verifiedSessionId, verifiedCode);
   }
 
 
