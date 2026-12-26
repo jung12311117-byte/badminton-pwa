@@ -220,34 +220,52 @@
   }
 
   function getSessionEndTimestamp(session, taiwanToday) {
-    const label = String(session.label || '');
-    const dateMatch = label.match(/^\s*(\d{1,2})\/(\d{1,2})\(/);
-    const timeMatch = String(session.time_end || '').match(/^(\d{2}):(\d{2})$/);
-    if (!dateMatch || !timeMatch) return null;
+    let year, month, day;
+    const hasExplicitDate = Object.prototype.hasOwnProperty.call(session || {}, 'event_date');
+    const explicitDate = String(session && session.event_date || '').trim();
 
-    const month = Number(dateMatch[1]);
-    const day = Number(dateMatch[2]);
+    // 新資料優先使用獨立日期欄位；明確清空時不再從活動名稱猜日期。
+    if (hasExplicitDate && !explicitDate) return null;
+
+    const explicitMatch = explicitDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (explicitMatch) {
+      year = Number(explicitMatch[1]);
+      month = Number(explicitMatch[2]);
+      day = Number(explicitMatch[3]);
+      if (!isRealCalendarDate(year, month, day)) return null;
+    } else {
+      // 舊資料沒有有效的 event_date 時，才相容讀取活動名稱開頭的 M/D。
+      const dateMatch = String(session && session.label || '').match(/^\s*(\d{1,2})\/(\d{1,2})/);
+      if (!dateMatch) return null;
+      month = Number(dateMatch[1]);
+      day = Number(dateMatch[2]);
+      if (month < 1 || month > 12) return null;
+
+      const todayOrdinal = Date.UTC(
+        taiwanToday.year, taiwanToday.month - 1, taiwanToday.day
+      );
+      let nearest = null;
+      [taiwanToday.year - 1, taiwanToday.year, taiwanToday.year + 1]
+        .forEach(function(candidateYear) {
+          if (!isRealCalendarDate(candidateYear, month, day)) return;
+          const ordinal = Date.UTC(candidateYear, month - 1, day);
+          const distance = Math.abs(ordinal - todayOrdinal);
+          if (!nearest || distance < nearest.distance) {
+            nearest = { year: candidateYear, distance: distance };
+          }
+        });
+      if (!nearest) return null;
+      year = nearest.year;
+    }
+
+    const timeMatch = String(session && session.time_end || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+    if (!timeMatch) return null;
     const hour = Number(timeMatch[1]);
     const minute = Number(timeMatch[2]);
-    if (month < 1 || month > 12 || hour > 23 || minute > 59) return null;
+    if (hour > 23 || minute > 59) return null;
 
-    const todayOrdinal = Date.UTC(
-      taiwanToday.year, taiwanToday.month - 1, taiwanToday.day
-    );
-    let nearest = null;
-    [taiwanToday.year - 1, taiwanToday.year, taiwanToday.year + 1]
-      .forEach(function(year) {
-        if (!isRealCalendarDate(year, month, day)) return;
-        const ordinal = Date.UTC(year, month - 1, day);
-        const distance = Math.abs(ordinal - todayOrdinal);
-        if (!nearest || distance < nearest.distance) {
-          nearest = { year: year, distance: distance };
-        }
-      });
-    if (!nearest) return null;
-
-    // 台灣時區為 UTC+08:00；以 UTC 時間戳表達台灣牆上時間，避開瀏覽器時區。
-    return Date.UTC(nearest.year, month - 1, day, hour, minute) -
+    // 台灣時區為 UTC+08:00；以 UTC 時間戳表達台灣牆上時間。
+    return Date.UTC(year, month - 1, day, hour, minute) -
       (8 * 60 * 60 * 1000);
   }
 
