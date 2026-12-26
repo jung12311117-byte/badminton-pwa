@@ -793,47 +793,26 @@
 
   // 解析場次日期（label 取 M/D，跨年修正）；解析不到回傳 null
 
-  function sessionLabelDate(label, now) {
-
-    const dateMatch = String(label || '').match(/^\s*(\d{1,2})\/(\d{1,2})/);
-
+  // 優先採用後端傳回的明確活動日期；只有舊資料缺少日期欄位時才解析 label。
+  function sessionDateTimestamp(session, now) {
+    if (Object.prototype.hasOwnProperty.call(session, 'eventDate')) {
+      const match = String(session.eventDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!match) return null;
+      const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+      const eventDate = new Date(year, month - 1, day);
+      if (eventDate.getFullYear() !== year || eventDate.getMonth() !== month - 1 || eventDate.getDate() !== day) return null;
+      return eventDate.getTime();
+    }
+    const dateMatch = String(session.sessionLabel || '').match(/^\s*(\d{1,2})\/(\d{1,2})/);
     if (!dateMatch) return null;
-
-
-
-
-    const month = Number(dateMatch[1]);
-
-    const day = Number(dateMatch[2]);
-
-
-
-
+    const month = Number(dateMatch[1]), day = Number(dateMatch[2]);
     let year = now.getFullYear();
-
     let eventDate = new Date(year, month - 1, day);
-
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
     const diffDays = (eventDate - today) / 86400000;
-
-
-
-
     if (diffDays < -180) year++;
-
     else if (diffDays > 180) year--;
-
-
-
-
-    eventDate = new Date(year, month - 1, day);
-
-
-
-
-    return eventDate.getTime();
-
+    return new Date(year, month - 1, day).getTime();
   }
 
 
@@ -870,7 +849,7 @@
 
     const order = allData.map(function(session, index) {
 
-      return { index: index, time: sessionLabelDate(session.sessionLabel, now) };
+      return { index: index, time: sessionDateTimestamp(session, now) };
 
     });
 
