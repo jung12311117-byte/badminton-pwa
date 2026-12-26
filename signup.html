@@ -1032,29 +1032,53 @@ function collectByName(sess) {
   return list;
 }
 
+// 活動日期：優先使用 YYYY-MM-DD；舊資料則由 label 的 M/D 推算最近年份。
+function getSessionDateInputValue(s) {
+  const explicit = String(s && s.event_date || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(explicit)) {
+    const parts = explicit.split('-').map(Number);
+    const check = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+    if (check.getUTCFullYear() === parts[0] &&
+        check.getUTCMonth() === parts[1] - 1 &&
+        check.getUTCDate() === parts[2]) return explicit;
+  }
+  const match = String(s && s.label || '').match(/^\s*(\d{1,2})\/(\d{1,2})/);
+  if (!match) return '';
+  const month = Number(match[1]), day = Number(match[2]);
+  const today = new Date(), candidates = [];
+  for (let year = today.getFullYear() - 1; year <= today.getFullYear() + 1; year++) {
+    const candidate = new Date(year, month - 1, day);
+    if (candidate.getFullYear() === year && candidate.getMonth() === month - 1 &&
+        candidate.getDate() === day) candidates.push(candidate);
+  }
+  if (!candidates.length) return '';
+  candidates.sort((a, b) => Math.abs(a.getTime() - today.getTime()) - Math.abs(b.getTime() - today.getTime()));
+  const chosen = candidates[0];
+  return chosen.getFullYear() + '-' + String(chosen.getMonth() + 1).padStart(2, '0') +
+    '-' + String(chosen.getDate()).padStart(2, '0');
+}
+function normalizeSessionTime(value) {
+  const match = String(value || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!match) return '';
+  const hour = Number(match[1]), minute = Number(match[2]);
+  if (hour > 23 || minute > 59) return '';
+  return String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0');
+}
+
 // ── 場地資訊 ──
 // 顯示該場次的地址、費用、用球、主揪（皆在設定面板填寫）；下方附各時段人數統計
 // 解析場次日期（label 取 M/D、time_end 取 HH:MM，跨年修正）；解析不到回傳 null
 function sessionEventTime(s, now) {
-  const dateMatch = String(s.label || '').match(/^\s*(\d{1,2})\/(\d{1,2})/);
-  if (!dateMatch) return null;
-
-  const month = Number(dateMatch[1]);
-  const day = Number(dateMatch[2]);
-  const timeMatch = String(s.time_end || '').match(/^(\d{1,2}):(\d{2})$/);
-  if (!timeMatch) return null;
-
-  let year = now.getFullYear();
-  let eventDate = new Date(year, month - 1, day);
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const diffDays = (eventDate - today) / 86400000;
-
-  if (diffDays < -180) year++;
-  else if (diffDays > 180) year--;
-
-  eventDate = new Date(year, month - 1, day,
-    Number(timeMatch[1]), Number(timeMatch[2]), 0);
-
+  const dateValue = getSessionDateInputValue(s);
+  const timeValue = normalizeSessionTime(s.time_end);
+  if (!dateValue || !timeValue) return null;
+  const dateParts = dateValue.split('-').map(Number);
+  const timeParts = timeValue.split(':').map(Number);
+  const eventDate = new Date(dateParts[0], dateParts[1] - 1, dateParts[2],
+    timeParts[0], timeParts[1], 0);
+  if (eventDate.getFullYear() !== dateParts[0] ||
+      eventDate.getMonth() !== dateParts[1] - 1 ||
+      eventDate.getDate() !== dateParts[2]) return null;
   return eventDate.getTime();
 }
 
@@ -1476,6 +1500,11 @@ function renderSessionEditor() {
         <input type="text" value="${escapeAttr(s.label)}" data-sid="${s.id}" data-field="label" placeholder="場地名稱" oninput="liveSync(this)">
       </div>
       <div class="field">
+        <label>活動日期</label>
+        <input type="date" value="${escapeAttr(getSessionDateInputValue(s))}" data-sid="${s.id}" data-field="event_date" oninput="liveSync(this)">
+
+      </div>
+      <div class="field">
         <label>起訖時間</label>
         <div style="display:flex; gap:6px; align-items:center">
           <input type="text" value="${escapeAttr(s.time_start)}" data-sid="${s.id}" data-field="time_start" style="width:50%" placeholder="00:00" oninput="liveSync(this)">
@@ -1522,6 +1551,7 @@ function addSession() {
   const newS = {
     id,
     label: '場地名稱',
+    event_date: '',
     time_start: '',
     time_end: '',
     courts: 1,
@@ -1598,7 +1628,8 @@ function liveSync(inp) {
     s.waitlist_per_court = Math.max(0, parseInt(v) || 2);
   } else if (field === 'time_start' || field === 'time_end') {
     // 起訖時間：只接受 HH:MM 才寫入，避免打字打到一半把 state 弄壞
-    if (/^\d{1,2}:\d{2}$/.test(v.trim())) s[field] = v.trim();
+    const normalized = normalizeSessionTime(v);
+    if (normalized) s[field] = normalized;
   } else {
     // 純文字欄位（label / address / fee / shuttle / host）
     s[field] = v;
