@@ -1032,33 +1032,45 @@ function collectByName(sess) {
   return list;
 }
 
-// 活動日期：優先使用 YYYY-MM-DD；舊資料則由 label 的 M/D 推算最近年份。
-function getSessionDateInputValue(s) {
+// 活動日期統一規則：明確 event_date 無效或空白時不猜測；舊資料缺欄位才解析 label。
+// 所有日期推算與活動時間均以台灣 UTC+08:00 為準。
+function getTaiwanDateParts(now) {
+  const shifted = new Date((now || new Date()).getTime() + 8 * 60 * 60 * 1000);
+  return { year: shifted.getUTCFullYear(), month: shifted.getUTCMonth() + 1, day: shifted.getUTCDate() };
+}
+function parseSessionDateParts(value) {
+  const match = String(value || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return null;
+  const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+  const check = new Date(Date.UTC(year, month - 1, day));
+  if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 ||
+      check.getUTCDate() !== day) return null;
+  return { year, month, day };
+}
+function getSessionDateInputValue(s, now) {
   const hasExplicitDate = !!s && Object.prototype.hasOwnProperty.call(s, 'event_date');
   const explicit = String(s && s.event_date || '').trim();
-  // 欄位存在但為空，代表管理者明確清空日期；只有舊資料缺少欄位時才回退 label。
-  if (hasExplicitDate && !explicit) return '';
-  if (/^\d{4}-\d{2}-\d{2}$/.test(explicit)) {
-    const parts = explicit.split('-').map(Number);
-    const check = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
-    if (check.getUTCFullYear() === parts[0] &&
-        check.getUTCMonth() === parts[1] - 1 &&
-        check.getUTCDate() === parts[2]) return explicit;
+  if (hasExplicitDate) {
+    const parts = parseSessionDateParts(explicit);
+    return parts ? explicit : '';
   }
   const match = String(s && s.label || '').match(/^\s*(\d{1,2})\/(\d{1,2})/);
   if (!match) return '';
   const month = Number(match[1]), day = Number(match[2]);
-  const today = new Date(), candidates = [];
-  for (let year = today.getFullYear() - 1; year <= today.getFullYear() + 1; year++) {
-    const candidate = new Date(year, month - 1, day);
-    if (candidate.getFullYear() === year && candidate.getMonth() === month - 1 &&
-        candidate.getDate() === day) candidates.push(candidate);
+  const today = getTaiwanDateParts(now);
+  const todayUtc = Date.UTC(today.year, today.month - 1, today.day);
+  const candidates = [];
+  for (let year = today.year - 1; year <= today.year + 1; year++) {
+    const candidate = new Date(Date.UTC(year, month - 1, day));
+    if (candidate.getUTCFullYear() !== year || candidate.getUTCMonth() !== month - 1 ||
+        candidate.getUTCDate() !== day) continue;
+    candidates.push({ year, month, day, distance: Math.abs(candidate.getTime() - todayUtc) });
   }
   if (!candidates.length) return '';
-  candidates.sort((a, b) => Math.abs(a.getTime() - today.getTime()) - Math.abs(b.getTime() - today.getTime()));
+  candidates.sort((a, b) => a.distance - b.distance);
   const chosen = candidates[0];
-  return chosen.getFullYear() + '-' + String(chosen.getMonth() + 1).padStart(2, '0') +
-    '-' + String(chosen.getDate()).padStart(2, '0');
+  return chosen.year + '-' + String(chosen.month).padStart(2, '0') + '-' +
+    String(chosen.day).padStart(2, '0');
 }
 function normalizeSessionTime(value) {
   const match = String(value || '').trim().match(/^(\d{1,2}):(\d{2})$/);
@@ -1066,6 +1078,17 @@ function normalizeSessionTime(value) {
   const hour = Number(match[1]), minute = Number(match[2]);
   if (hour > 23 || minute > 59) return '';
   return String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0');
+}
+
+// 以台灣時區計算活動結束時間；無法解析日期或時間時回傳 null。
+function sessionEventTime(s, now) {
+  const dateValue = getSessionDateInputValue(s, now);
+  const timeValue = normalizeSessionTime(s && s.time_end);
+  if (!dateValue || !timeValue) return null;
+  const dateParts = parseSessionDateParts(dateValue);
+  const timeParts = timeValue.split(':').map(Number);
+  return Date.UTC(dateParts.year, dateParts.month - 1, dateParts.day,
+    timeParts[0], timeParts[1], 0) - 8 * 60 * 60 * 1000;
 }
 
 // ── 場地資訊 ──
