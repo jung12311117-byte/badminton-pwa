@@ -1034,7 +1034,10 @@ function collectByName(sess) {
 
 // 活動日期：優先使用 YYYY-MM-DD；舊資料則由 label 的 M/D 推算最近年份。
 function getSessionDateInputValue(s) {
+  const hasExplicitDate = !!s && Object.prototype.hasOwnProperty.call(s, 'event_date');
   const explicit = String(s && s.event_date || '').trim();
+  // 欄位存在但為空，代表管理者明確清空日期；只有舊資料缺少欄位時才回退 label。
+  if (hasExplicitDate && !explicit) return '';
   if (/^\d{4}-\d{2}-\d{2}$/.test(explicit)) {
     const parts = explicit.split('-').map(Number);
     const check = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
