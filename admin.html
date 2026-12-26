@@ -815,26 +815,27 @@
 
 
   function sessionEventTime(s, now) {
-    const dateMatch = String(s.label || '').match(/^\s*(\d{1,2})\/(\d{1,2})/);
-    if (!dateMatch) return null;
-
-    const month = Number(dateMatch[1]);
-    const day = Number(dateMatch[2]);
+    let year, month, day;
+    if (Object.prototype.hasOwnProperty.call(s, 'event_date')) {
+      const match = String(s.event_date || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!match) return null;
+      year = Number(match[1]); month = Number(match[2]); day = Number(match[3]);
+      const checkDate = new Date(year, month - 1, day);
+      if (checkDate.getFullYear() !== year || checkDate.getMonth() !== month - 1 || checkDate.getDate() !== day) return null;
+    } else {
+      const dateMatch = String(s.label || '').match(/^\s*(\d{1,2})\/(\d{1,2})/);
+      if (!dateMatch) return null;
+      month = Number(dateMatch[1]); day = Number(dateMatch[2]);
+      year = now.getFullYear();
+      const candidate = new Date(year, month - 1, day);
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = (candidate - today) / 86400000;
+      if (diffDays < -180) year++;
+      else if (diffDays > 180) year--;
+    }
     const timeMatch = String(s.time_end || '').match(/^(\d{1,2}):(\d{2})$/);
-    if (!timeMatch) return null;
-
-    let year = now.getFullYear();
-    let eventDate = new Date(year, month - 1, day);
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const diffDays = (eventDate - today) / 86400000;
-
-    if (diffDays < -180) year++;
-    else if (diffDays > 180) year--;
-
-    eventDate = new Date(year, month - 1, day,
-      Number(timeMatch[1]), Number(timeMatch[2]), 0);
-
-    return eventDate.getTime();
+    if (!timeMatch || Number(timeMatch[1]) > 23 || Number(timeMatch[2]) > 59) return null;
+    return new Date(year, month - 1, day, Number(timeMatch[1]), Number(timeMatch[2]), 0).getTime();
   }
 
 
