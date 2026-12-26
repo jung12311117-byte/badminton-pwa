@@ -791,32 +791,39 @@
 
 
 
-  // 解析場次日期（label 取 M/D，跨年修正）；解析不到回傳 null
-
-  // 優先採用後端傳回的明確活動日期；只有舊資料缺少日期欄位時才解析 label。
+  // 日期判斷統一使用台灣 UTC+08:00；明確日期無效時不回退猜測。
   function sessionDateTimestamp(session, now) {
+    let dateParts = null;
     if (Object.prototype.hasOwnProperty.call(session, 'eventDate')) {
-      const match = String(session.eventDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const match = String(session.eventDate || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
       if (!match) return null;
       const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
-      const eventDate = new Date(year, month - 1, day);
-      if (eventDate.getFullYear() !== year || eventDate.getMonth() !== month - 1 || eventDate.getDate() !== day) return null;
-      return eventDate.getTime();
+      const check = new Date(Date.UTC(year, month - 1, day));
+      if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 ||
+          check.getUTCDate() !== day) return null;
+      dateParts = { year, month, day };
+    } else {
+      const dateMatch = String(session.sessionLabel || '').match(/^\s*(\d{1,2})\/(\d{1,2})/);
+      if (!dateMatch) return null;
+      const month = Number(dateMatch[1]), day = Number(dateMatch[2]);
+      const shifted = new Date((now || new Date()).getTime() + 8 * 60 * 60 * 1000);
+      const todayYear = shifted.getUTCFullYear();
+      const todayUtc = Date.UTC(todayYear, shifted.getUTCMonth(), shifted.getUTCDate());
+      const candidates = [];
+      for (let year = todayYear - 1; year <= todayYear + 1; year++) {
+        const candidate = new Date(Date.UTC(year, month - 1, day));
+        if (candidate.getUTCFullYear() === year && candidate.getUTCMonth() === month - 1 &&
+            candidate.getUTCDate() === day) {
+          candidates.push({ year, month, day, distance: Math.abs(candidate.getTime() - todayUtc) });
+        }
+      }
+      candidates.sort((a, b) => a.distance - b.distance);
+      dateParts = candidates[0] || null;
     }
-    const dateMatch = String(session.sessionLabel || '').match(/^\s*(\d{1,2})\/(\d{1,2})/);
-    if (!dateMatch) return null;
-    const month = Number(dateMatch[1]), day = Number(dateMatch[2]);
-    let year = now.getFullYear();
-    let eventDate = new Date(year, month - 1, day);
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const diffDays = (eventDate - today) / 86400000;
-    if (diffDays < -180) year++;
-    else if (diffDays > 180) year--;
-    return new Date(year, month - 1, day).getTime();
+    if (!dateParts) return null;
+    // 報到清單以活動日期排序，時間基準固定為台灣當日 00:00。
+    return Date.UTC(dateParts.year, dateParts.month - 1, dateParts.day) - 8 * 60 * 60 * 1000;
   }
-
-
-
 
   function renderSessionOptions() {
 
