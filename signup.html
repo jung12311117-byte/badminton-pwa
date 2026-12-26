@@ -1094,13 +1094,13 @@ function sessionEventTime(s, now) {
 // ── 場地資訊 ──
 // 顯示該場次的地址、費用、用球、主揪（皆在設定面板填寫）；下方附各時段人數統計
 
-// 過濾已結束場次，並依日期從新到舊排序（最新場次在上）；無日期場次排最後
+// 僅顯示日期有效且尚未結束的場次，並依日期從新到舊排序
 function getActiveSessions() {
   const now = new Date();
 
   const active = (state.sessions || []).filter(s => {
     const t = sessionEventTime(s, now);
-    return t === null || t > now.getTime();
+    return t !== null && t > now.getTime();
   });
 
   active.sort((a, b) => {
