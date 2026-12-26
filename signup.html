@@ -1640,6 +1640,17 @@ function saveSettings() {
   // 各欄位已由 liveSync 即時同步；這裡只保險補抓頂層欄位 + 同步到雲端
   state.title   = document.getElementById('cfgTitle').value   || '揪團報名看板';
   state.warning = document.getElementById('cfgWarning').value || '';
+
+  // 儲存時將可辨識的舊日期遷移至 event_date，並正規化既有起訖時間。
+  (state.sessions || []).forEach(s => {
+    const resolvedDate = getSessionDateInputValue(s);
+    if (resolvedDate) s.event_date = resolvedDate;
+    ['time_start', 'time_end'].forEach(field => {
+      const normalized = normalizeSessionTime(s[field]);
+      if (normalized) s[field] = normalized;
+    });
+  });
+
   closeSettings();
   showToast('✓ 已同步');
   render();
