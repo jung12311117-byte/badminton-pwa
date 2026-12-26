@@ -1630,9 +1630,13 @@ function liveSync(inp) {
   } else if (field === 'waitlist_per_court') {
     s.waitlist_per_court = Math.max(0, parseInt(v) || 2);
   } else if (field === 'time_start' || field === 'time_end') {
-    // 起訖時間：只接受 HH:MM 才寫入，避免打字打到一半把 state 弄壞
-    const normalized = normalizeSessionTime(v);
-    if (normalized) s[field] = normalized;
+    // 清空欄位時同步清空 state；輸入中的不完整格式則暫不覆蓋既有值。
+    if (!String(v || '').trim()) {
+      s[field] = '';
+    } else {
+      const normalized = normalizeSessionTime(v);
+      if (normalized) s[field] = normalized;
+    }
   } else {
     // 純文字欄位（label / address / fee / shuttle / host）
     s[field] = v;
