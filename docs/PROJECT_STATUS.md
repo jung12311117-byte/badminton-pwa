@@ -14,7 +14,7 @@
 | [badminton-pwa](https://github.com/jung12311117-byte/badminton-pwa) | 前端 PWA | 導航首頁、報到頁、管理頁、統一 API 層、PWA manifest 與 Service Worker |
 | [badmintonsystem-appsscript](https://github.com/jung12311117-byte/badmintonsystem-appsscript) | Google Apps Script 後端及相關頁面 | `code.gs`、管理頁、活動/球友相關頁面、報到頁及表單頁 |
 
-兩個 repository 的實際部署版本、正式環境連線與資料來源，尚未在本次文件建立前完整查證。
+兩個 repository 的實際部署版本、正式環境連線與資料來源，尚未完整查證。
 
 ## 2. 系統架構（依目前檔案可確認的資訊）
 
@@ -28,13 +28,12 @@
 - `manifest.json`：PWA 設定。
 - `sw.js`：Service Worker；README 說明靜態資源會快取，API 不快取。
 
-**API 呼叫資訊需區分 README 文件描述與目前程式碼實作：**
+**API 呼叫現況：**
 
-- README 描述的請求格式為 `{ "action": "函數名", "params": 參數 }`，回應格式描述為 `{ "ok": true, "result": ... }`。
-- 但目前 `app.js` 的 `callBackend(action, params)` 實際建立的 POST JSON body 是 `{ "fn": action }`，有參數時再加入 `args: params`；也就是實際送出的欄位為 `fn` / `args`，不是 README 所寫的 `action` / `params`。
-- 目前 `app.js` 的 `API_URL` 設定為 Cloudflare Workers endpoint：`https://badminton-api.jung12311117.workers.dev/`。
-- 目前只能由前端程式碼確認上述 endpoint 設定及請求格式；Cloudflare Worker 的正式部署狀態、可用性、實際轉送目標，以及它與 Apps Script Web App 的串接方式，尚未查證。
-- 因此，不能僅依 README 或 `API_URL` 推定目前正式環境的完整 API 契約及後端回應格式。
+- README 仍描述舊格式 `{ "action": "函數名", "params": 參數 }`；但目前前端程式碼實際送出的是 `{ "fn": "函數名", "args": [參數...] }`。README 的請求格式描述已過時，需要另行修正。
+- `app.js` 目前設定的 `API_URL` 是 Cloudflare Workers endpoint：`https://badminton-api.jung12311117.workers.dev/`。
+- `app.js` 以 POST、`Content-Type: text/plain;charset=utf-8` 傳送 JSON 字串，並設定 `redirect: 'follow'`。程式註解仍以 Apps Script Web App 直接接收及 CORS 預檢作為說明；但目前 URL 是 Cloudflare Workers 網址，註解與實際 endpoint 的關係尚待釐清。
+- 目前前端程式碼可確認 endpoint 設定及送出格式；不能單靠這些程式碼確認 Cloudflare Worker 的實際執行內容、正式部署狀態或轉送目標。
 
 ### 後端：badmintonsystem-appsscript
 
@@ -46,7 +45,15 @@
 - `flex_badminton_form.html`：表單頁。
 - `管理碼全域化_patch.gs`：程式碼修補檔。
 
-本次只確認 repository 檔案清單，尚未逐一審查後端函式、資料表結構、權限、觸發器及部署設定。因此不在此推定各頁面的完整功能或正式環境狀態。
+已檢查 `code.gs` 的 `doPost(e)`，可確認：
+- 後端從 `e.postData.contents` 解析 JSON。
+- 從 `body.fn` 取得函式名稱，從 `body.args` 取得參數陣列。
+- 使用 `ALLOW` 白名單限制可呼叫函式，並以 `apply(null, args)` 執行。
+- 成功時回傳 `{ ok: true, result: ... }`；例外時回傳 `{ ok: false, error: ... }`。
+
+**程式碼層級的 API 契約結論：** 前端 `app.js` 的 `fn` / `args` 格式，與後端 `code.gs` 的 `doPost(e)` 接收格式一致；後端成功回應的 `ok` / `result` 外層格式也有明確實作。這只能證明兩端程式碼的契約相符，尚不能證明 Cloudflare Worker 已正確轉送、正式部署可用，或實際線上請求成功。
+
+本次尚未完整審查後端函式、資料表結構、權限、觸發器及部署設定，不推定其正式環境狀態。
 
 ## 3. AI 與 GitHub 協作分工
 
@@ -72,6 +79,7 @@
 - [x] PR #2 合併 Commit：`c135a70c58070e0db68cf274b1aaf2edf191a4d1`。
 - [x] 已建立本專案狀態文件的工作分支：`docs/project-status`。
 - [x] 已建立 PR #3，提交本文件供審查；目前 PR #3 為開啟狀態，尚未合併。
+- [x] 已比對前端 `app.js` 與後端 `code.gs`：兩端程式碼使用 `fn` / `args`，後端成功回應使用 `ok` / `result`。
 
 ## 5. 尚待確認的現況
 
@@ -80,7 +88,9 @@
 - [ ] GitHub Pages 正式網址與目前發布的 commit。
 - [ ] Cloudflare Worker endpoint 的正式部署版本、可用性、設定及存取權限。
 - [ ] Cloudflare Worker 是否以及如何轉送至 Apps Script Web App；若有，需確認正式部署網址、版本及存取權限。
-- [ ] 前端目前送出的 `fn` / `args` 與後端實際接收的欄位、函式分派及回應格式是否一致。
+- [ ] 透過正式 endpoint 實際發送請求，驗證 Worker 轉送、Apps Script 回應及瀏覽器端讀取是否成功。
+- [ ] README 的 API 請求格式說明與 `app.js` 現況不一致，需更新文件。
+- [ ] `app.js` 中 Apps Script URL / CORS 的註解是否仍適用於目前 Cloudflare Worker 架構。
 - [ ] Google Sheets 或其他資料來源的結構、工作表及資料關聯。
 - [ ] Apps Script 觸發器、授權與執行帳號狀態。
 - [ ] 報到、收費、管理、活動等主要流程的最新測試結果。
@@ -91,11 +101,11 @@
 
 依序查證，不一次改動多個系統：
 
-1. **確認正式環境**：核對 GitHub Pages 網址與發布 commit，並確認 Cloudflare Worker endpoint 的部署狀態及設定。
-2. **確認 API 串接**：檢查 Cloudflare Worker 的實際轉送方式，再比對前端 `app.js` 的 `fn` / `args` 與後端 `doPost` / action 處理方式。
-3. **盤點核心功能**：列出報到收費、活動管理、球友/管理等主要流程與對應後端函式。
-4. **建立測試基準**：記錄每個主要流程的測試步驟、預期結果及實際結果。
-5. **更新本文件**：每次重要工作完成後，更新已完成、進行中、待確認與相關 Commit/PR。
+1. **確認 Cloudflare Worker**：找到 Worker 的原始碼或部署設定，確認它是否轉送到 Apps Script Web App，以及轉送時有沒有改寫請求/回應。
+2. **驗證正式 API**：在不修改正式資料的前提下，選擇安全的唯讀函式測試正式 endpoint，確認瀏覽器實際取得的回應。
+3. **修正文檔**：更新 PWA README 中過時的 `action` / `params` 格式，並釐清 `app.js` 註解與 Worker 架構的關係。
+4. **盤點核心功能**：列出報到收費、活動管理、球友/管理等主要流程與對應後端函式。
+5. **建立測試基準**：記錄每個主要流程的測試步驟、預期結果及實際結果，並更新本文件。
 
 ## 7. 任務交接紀錄
 
