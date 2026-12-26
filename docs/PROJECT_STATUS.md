@@ -16,7 +16,7 @@
 
 兩個 repository 的實際部署版本、正式環境連線與資料來源，尚未在本次文件建立前完整查證。
 
-## 2. 系統架構（依目前文件可確認的資訊）
+## 2. 系統架構（依目前檔案可確認的資訊）
 
 ### 前端：badminton-pwa
 
@@ -28,11 +28,13 @@
 - `manifest.json`：PWA 設定。
 - `sw.js`：Service Worker；README 說明靜態資源會快取，API 不快取。
 
-README 描述的前後端呼叫方式：
-- 前端透過 POST 呼叫 Apps Script Web App API。
-- 請求格式：`{ "action": "函數名", "params": 參數 }`。
-- README 描述的回應格式：`{ "ok": true, "result": ... }`。
-- `API_URL` 需在 `app.js` 設定；目前正式使用的 URL 尚未核實。
+**API 呼叫資訊需區分 README 文件描述與目前程式碼實作：**
+
+- README 描述的請求格式為 `{ "action": "函數名", "params": 參數 }`，回應格式描述為 `{ "ok": true, "result": ... }`。
+- 但目前 `app.js` 的 `callBackend(action, params)` 實際建立的 POST JSON body 是 `{ "fn": action }`，有參數時再加入 `args: params`；也就是實際送出的欄位為 `fn` / `args`，不是 README 所寫的 `action` / `params`。
+- 目前 `app.js` 的 `API_URL` 設定為 Cloudflare Workers endpoint：`https://badminton-api.jung12311117.workers.dev/`。
+- 目前只能由前端程式碼確認上述 endpoint 設定及請求格式；Cloudflare Worker 的正式部署狀態、可用性、實際轉送目標，以及它與 Apps Script Web App 的串接方式，尚未查證。
+- 因此，不能僅依 README 或 `API_URL` 推定目前正式環境的完整 API 契約及後端回應格式。
 
 ### 後端：badmintonsystem-appsscript
 
@@ -68,17 +70,17 @@ README 描述的前後端呼叫方式：
 - [x] `badminton-pwa/docs/AI_WORKFLOW.md` 已合併至 `main`。
 - [x] AI 工作流程文件的 PR #2 已合併。
 - [x] PR #2 合併 Commit：`c135a70c58070e0db68cf274b1aaf2edf191a4d1`。
-- [x] 本次檢查時，`badminton-pwa` 沒有查到開啟中的 PR。
 - [x] 已建立本專案狀態文件的工作分支：`docs/project-status`。
+- [x] 已建立 PR #3，提交本文件供審查；目前 PR #3 為開啟狀態，尚未合併。
 
 ## 5. 尚待確認的現況
 
 以下項目目前沒有足夠資料，不應標記為已完成：
 
 - [ ] GitHub Pages 正式網址與目前發布的 commit。
-- [ ] Apps Script Web App 正式部署網址、部署版本及存取權限。
-- [ ] 前端 `app.js` 的正式 `API_URL` 是否已設定且可正常連線。
-- [ ] 前後端 API action 清單及參數/回傳格式是否一致。
+- [ ] Cloudflare Worker endpoint 的正式部署版本、可用性、設定及存取權限。
+- [ ] Cloudflare Worker 是否以及如何轉送至 Apps Script Web App；若有，需確認正式部署網址、版本及存取權限。
+- [ ] 前端目前送出的 `fn` / `args` 與後端實際接收的欄位、函式分派及回應格式是否一致。
 - [ ] Google Sheets 或其他資料來源的結構、工作表及資料關聯。
 - [ ] Apps Script 觸發器、授權與執行帳號狀態。
 - [ ] 報到、收費、管理、活動等主要流程的最新測試結果。
@@ -89,8 +91,8 @@ README 描述的前後端呼叫方式：
 
 依序查證，不一次改動多個系統：
 
-1. **確認正式環境**：核對 GitHub Pages 網址、Apps Script Web App 部署版本及前端 API_URL。
-2. **確認 API 串接**：比對前端 `app.js` 與後端 `doPost`/action 處理方式。
+1. **確認正式環境**：核對 GitHub Pages 網址與發布 commit，並確認 Cloudflare Worker endpoint 的部署狀態及設定。
+2. **確認 API 串接**：檢查 Cloudflare Worker 的實際轉送方式，再比對前端 `app.js` 的 `fn` / `args` 與後端 `doPost` / action 處理方式。
 3. **盤點核心功能**：列出報到收費、活動管理、球友/管理等主要流程與對應後端函式。
 4. **建立測試基準**：記錄每個主要流程的測試步驟、預期結果及實際結果。
 5. **更新本文件**：每次重要工作完成後，更新已完成、進行中、待確認與相關 Commit/PR。
