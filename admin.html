@@ -815,31 +815,41 @@
 
 
   function sessionEventTime(s, now) {
-    let year, month, day;
-    if (Object.prototype.hasOwnProperty.call(s, 'event_date')) {
-      const match = String(s.event_date || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (!match) return null;
-      year = Number(match[1]); month = Number(match[2]); day = Number(match[3]);
-      const checkDate = new Date(year, month - 1, day);
-      if (checkDate.getFullYear() !== year || checkDate.getMonth() !== month - 1 || checkDate.getDate() !== day) return null;
-    } else {
-      const dateMatch = String(s.label || '').match(/^\s*(\d{1,2})\/(\d{1,2})/);
-      if (!dateMatch) return null;
-      month = Number(dateMatch[1]); day = Number(dateMatch[2]);
-      year = now.getFullYear();
-      const candidate = new Date(year, month - 1, day);
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const diffDays = (candidate - today) / 86400000;
-      if (diffDays < -180) year++;
-      else if (diffDays > 180) year--;
-    }
-    const timeMatch = String(s.time_end || '').match(/^(\d{1,2}):(\d{2})$/);
+    const dateValue = (function() {
+      const hasExplicitDate = Object.prototype.hasOwnProperty.call(s, 'event_date');
+      const explicit = String(s && s.event_date || '').trim();
+      if (hasExplicitDate) {
+        const match = explicit.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!match) return null;
+        const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+        const check = new Date(Date.UTC(year, month - 1, day));
+        if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 ||
+            check.getUTCDate() !== day) return null;
+        return { year, month, day };
+      }
+      const labelMatch = String(s && s.label || '').match(/^\s*(\d{1,2})\/(\d{1,2})/);
+      if (!labelMatch) return null;
+      const month = Number(labelMatch[1]), day = Number(labelMatch[2]);
+      const shifted = new Date((now || new Date()).getTime() + 8 * 60 * 60 * 1000);
+      const todayYear = shifted.getUTCFullYear();
+      const todayUtc = Date.UTC(todayYear, shifted.getUTCMonth(), shifted.getUTCDate());
+      const candidates = [];
+      for (let year = todayYear - 1; year <= todayYear + 1; year++) {
+        const candidate = new Date(Date.UTC(year, month - 1, day));
+        if (candidate.getUTCFullYear() === year && candidate.getUTCMonth() === month - 1 &&
+            candidate.getUTCDate() === day) {
+          candidates.push({ year, month, day, distance: Math.abs(candidate.getTime() - todayUtc) });
+        }
+      }
+      candidates.sort((a, b) => a.distance - b.distance);
+      return candidates[0] || null;
+    })();
+    if (!dateValue) return null;
+    const timeMatch = String(s && s.time_end || '').trim().match(/^(\d{1,2}):(\d{2})$/);
     if (!timeMatch || Number(timeMatch[1]) > 23 || Number(timeMatch[2]) > 59) return null;
-    return new Date(year, month - 1, day, Number(timeMatch[1]), Number(timeMatch[2]), 0).getTime();
+    return Date.UTC(dateValue.year, dateValue.month - 1, dateValue.day,
+      Number(timeMatch[1]), Number(timeMatch[2]), 0) - 8 * 60 * 60 * 1000;
   }
-
-
-
 
   function getSessions() {
 
